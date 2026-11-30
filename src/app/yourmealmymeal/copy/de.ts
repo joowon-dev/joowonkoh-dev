@@ -118,7 +118,7 @@ const de: Copy = {
     title: "Datenschutzerklärung – Dein Essen, mein Essen",
     description:
       "Welche Daten die iOS- und Android-App „Dein Essen, mein Essen“ verarbeitet, wer deine Fotos und Mahlzeiteneinträge sehen kann und wie du dein Konto löschst.",
-    updatedAt: "28. November 2026",
+    updatedAt: "30. November 2026",
     sections: [
       {
         h: "1. Überblick",
@@ -166,7 +166,7 @@ const de: Copy = {
             ],
           },
           { p: "Die App greift nicht auf genaue Standortdaten, Kontakte, Anrufliste, Gesundheitsdaten oder Zahlungsdaten zu." },
-          { p: "Die Zahlung für das Abo „Werbung entfernen“ wird vom Apple App Store oder von Google Play abgewickelt. Die App erhält weder deine Kartennummer noch andere Angaben zum Zahlungsmittel; ob du abonniert hast, wird nur auf deinem Gerät über den Store geprüft und nicht auf den Servern des Betreibers gespeichert." },
+          { p: "Die Zahlung für das Abo „Werbung entfernen“ wird vom Apple App Store oder von Google Play abgewickelt; die App erhält weder deine Kartennummer noch andere Angaben zum Zahlungsmittel. Um zu prüfen, ob du abonniert hast, und damit du das Abo auf mehreren Geräten nutzen kannst, werden deine Kontokennung und deine Kaufhistorie (Abo-Produkt, Kauf- und Ablaufzeitpunkt, Transaktionskennungen des Stores) an RevenueCat, einen Dienst zur Aboverwaltung, übermittelt." },
         ],
       },
       {
@@ -210,6 +210,7 @@ const de: Copy = {
               "**Expo** – Zustellung von Benachrichtigungen, unter iOS über Apple APNs, unter Android über Google FCM. Übermittelt werden der Benachrichtigungstext und der Geräte-Token.",
               "**Apple / Google** – Anmeldung. Wir erhalten deine E-Mail-Adresse.",
               "**Apple App Store / Google Play** – Zahlung und Verwaltung des Abos „Werbung entfernen“. Zahlungsdaten werden vom jeweiligen Store verarbeitet und nicht an die App weitergegeben.",
+              "**RevenueCat** – Prüfung und Verwaltung des Status des Abos „Werbung entfernen“. Übermittelt werden deine Kontokennung, die Kaufhistorie (Abo-Produkt, Kauf- und Ablaufzeitpunkt, Transaktionskennungen des Stores), Gerätetyp und Betriebssystem, App-Version und Land. Die Server stehen in den USA.",
               "**Google AdMob** – Native Werbung, Vollbildwerbung und Werbung mit Belohnung. Übermittelt werden Werbe-ID, Daten zu Werbeeinblendungen und -klicks sowie Gerätedaten.",
               "**Google Analytics for Firebase** – Nutzungsstatistiken. Übermittelt werden App-Nutzungsdaten, App-Instanz-ID und Gerätedaten.",
               "**Cloudflare Workers und Durable Objects** – Bildschirm der Gemeinsamen Kantine und Echtzeitverbindung. Verarbeitet werden Anzeigename, Platz, Bewegungen und Grüße, solange du in einem Raum bist, sowie die Adressen der Fotos, die du zeigen möchtest; sie werden gelöscht, wenn du den Raum verlässt. Zur Fehlerbehebung wird ein Teil der Anfrageprotokolle einige Tage aufbewahrt.",
@@ -280,7 +281,7 @@ const de: Copy = {
     title: "Nutzungsbedingungen – Dein Essen, mein Essen",
     description:
       "Die Nutzungsbedingungen von „Dein Essen, mein Essen“, der App zum Teilen von Mahlzeitenfotos mit den Personen in deinen Gruppen, sowie der Umfang der Haftung und Angaben zum Betreiber.",
-    updatedAt: "28. November 2026",
+    updatedAt: "30. November 2026",
     sections: [
       {
         h: "Artikel 1 (Zweck)",
@@ -408,7 +409,7 @@ const de: Copy = {
           {
             ol: [
               "„Werbung entfernen“ ist ein kostenpflichtiges Abo, das sich monatlich automatisch verlängert. Solange du abonniert hast, wird auf den Bildschirmen des Dienstes keine Werbung gezeigt. Der Preis wird auf dem Kaufbildschirm angezeigt und kann je nach Land und Store abweichen.",
-              "Die Zahlung erfolgt über den Apple App Store oder Google Play, und das Abo ist an das Store-Konto gebunden, mit dem bezahlt wurde (Apple Account oder Google-Konto). Auf einem anderen Gerät mit demselben Store-Konto kannst du es über „Kauf wiederherstellen“ weiter nutzen; zwischen iOS und Android wird es nicht übertragen.",
+              "Die Zahlung erfolgt über den Apple App Store oder Google Play. Das Abo ist an dein Konto im Dienst gebunden: Wenn du dich mit demselben Konto anmeldest, kannst du es auf jedem Gerät ohne Werbung nutzen, egal ob iOS oder Android. Änderungen des Zahlungsmittels, Kündigung und Erstattungen erfolgen in dem Store, über den bezahlt wurde.",
               "Wenn du nicht spätestens 24 Stunden vor Ablauf des laufenden Zeitraums kündigst, verlängert sich das Abo automatisch um denselben Zeitraum, und es wird der dann geltende Abopreis berechnet. Kündigen kannst du jederzeit in der Aboverwaltung des App Store oder von Google Play; nach der Kündigung kannst du das Abo bis zum Ende des bereits bezahlten Zeitraums weiter nutzen.",
               "Wenn du dein Konto im Dienst löschst oder die App entfernst, wird das Abo nicht automatisch gekündigt. Um es zu beenden, musst du es selbst in der Aboverwaltung des Stores kündigen.",
               "Erstattungen richten sich nach den Erstattungsrichtlinien des Stores, über den bezahlt wurde, und werden über diesen Store beantragt. Soweit das anwendbare Recht dir ein Widerrufsrecht oder ähnliche Rechte gibt, werden diese durch diesen Artikel nicht eingeschränkt.",

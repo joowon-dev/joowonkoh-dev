@@ -113,7 +113,7 @@ const vi: Copy = {
     title: "Chính sách quyền riêng tư của Cơm bạn, cơm mình",
     description:
       "Hướng dẫn về thông tin mà ứng dụng “Cơm bạn, cơm mình” trên iOS và Android xử lý, ai có thể xem ảnh và ghi chép bữa ăn, và cách xóa tài khoản.",
-    updatedAt: "Ngày 28 tháng 11 năm 2026",
+    updatedAt: "Ngày 30 tháng 11 năm 2026",
     sections: [
       {
         h: "1. Tổng quan",
@@ -163,7 +163,7 @@ const vi: Copy = {
           {
             p: "Ứng dụng không truy cập vị trí chính xác, danh bạ, lịch sử cuộc gọi, thông tin sức khỏe hay thông tin thanh toán.",
           },
-          { p: "Việc thanh toán cho gói đăng ký “Gỡ quảng cáo” do Apple App Store hoặc Google Play xử lý. Ứng dụng không nhận số thẻ hay thông tin phương thức thanh toán nào khác; việc bạn có đang đăng ký hay không chỉ được kiểm tra trên thiết bị của bạn thông qua cửa hàng và không được lưu trên máy chủ của bên vận hành." },
+          { p: "Việc thanh toán cho gói đăng ký “Gỡ quảng cáo” do Apple App Store hoặc Google Play xử lý, và Ứng dụng không nhận số thẻ hay thông tin phương thức thanh toán nào khác. Để kiểm tra bạn có đang đăng ký hay không và cho phép bạn tiếp tục dùng gói trên nhiều thiết bị, mã định danh tài khoản và lịch sử mua của bạn (sản phẩm đăng ký, thời điểm mua và hết hạn, mã định danh giao dịch của cửa hàng) được gửi đến RevenueCat, một dịch vụ quản lý gói đăng ký." },
         ],
       },
       {
@@ -207,6 +207,7 @@ const vi: Copy = {
               "**Expo** — Gửi thông báo. iOS đi qua Apple APNs, Android đi qua Google FCM. Nội dung thông báo và mã thiết bị được chuyển đi.",
               "**Apple / Google** — Đăng nhập. Nhận địa chỉ email.",
               "**Apple App Store / Google Play** — thanh toán và quản lý gói đăng ký “Gỡ quảng cáo”. Thông tin thanh toán do từng cửa hàng xử lý và không được chuyển cho Ứng dụng.",
+              "**RevenueCat** — kiểm tra và quản lý trạng thái gói đăng ký “Gỡ quảng cáo”. Thông tin được gửi gồm mã định danh tài khoản, lịch sử mua (sản phẩm đăng ký, thời điểm mua và hết hạn, mã định danh giao dịch của cửa hàng), loại thiết bị và hệ điều hành, phiên bản ứng dụng và quốc gia. Máy chủ đặt tại Hoa Kỳ.",
               "**Google AdMob** — Quảng cáo gốc (native), quảng cáo toàn màn hình và quảng cáo có thưởng. Mã định danh quảng cáo, thông tin hiển thị và nhấp quảng cáo, thông tin thiết bị được chuyển đi.",
               "**Google Analytics for Firebase** — Thống kê sử dụng. Thông tin sử dụng ứng dụng, ID phiên bản ứng dụng, thông tin thiết bị được chuyển đi.",
               "**Cloudflare Workers và Durable Objects** — Màn hình Quán ăn cùng nhau và kết nối thời gian thực. Xử lý tên hiển thị, chỗ ngồi, chuyển động, lời chào trong lúc bạn ở trong phòng, cùng địa chỉ ảnh mà bạn đã chọn cho xem, và xóa khi bạn rời phòng. Một phần nhật ký yêu cầu được lưu vài ngày để sửa lỗi.",
@@ -279,7 +280,7 @@ const vi: Copy = {
     title: "Điều khoản sử dụng của Cơm bạn, cơm mình",
     description:
       "Hướng dẫn về điều kiện sử dụng, phạm vi trách nhiệm và thông tin đơn vị vận hành của “Cơm bạn, cơm mình”, ứng dụng chia sẻ ảnh bữa ăn với những người trong nhóm.",
-    updatedAt: "Ngày 28 tháng 11 năm 2026",
+    updatedAt: "Ngày 30 tháng 11 năm 2026",
     sections: [
       {
         h: "Điều 1 (Mục đích)",
@@ -407,7 +408,7 @@ const vi: Copy = {
           {
             ol: [
               "“Gỡ quảng cáo” là gói đăng ký trả phí tự động gia hạn hằng tháng. Trong thời gian đăng ký, quảng cáo không hiển thị trên các màn hình của Dịch vụ. Giá được hiển thị trên màn hình mua và có thể khác nhau tùy quốc gia và cửa hàng ứng dụng.",
-              "Việc thanh toán được thực hiện qua Apple App Store hoặc Google Play, và gói đăng ký gắn với tài khoản cửa hàng đã dùng để thanh toán (Tài khoản Apple hoặc tài khoản Google). Trên thiết bị khác dùng cùng tài khoản cửa hàng, bạn có thể tiếp tục dùng bằng “Khôi phục giao dịch mua”, nhưng gói không được chuyển giữa iOS và Android.",
+              "Việc thanh toán được thực hiện qua Apple App Store hoặc Google Play. Gói đăng ký gắn với tài khoản của bạn trong Dịch vụ, nên khi đăng nhập bằng cùng tài khoản, bạn có thể dùng không quảng cáo trên mọi thiết bị, dù là iOS hay Android. Việc đổi phương thức thanh toán, hủy và hoàn tiền được thực hiện tại cửa hàng mà bạn đã thanh toán.",
               "Nếu bạn không hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc, gói đăng ký sẽ tự động gia hạn với cùng thời hạn và bạn bị tính giá đăng ký tại thời điểm đó. Bạn có thể hủy bất cứ lúc nào trong phần quản lý gói đăng ký của App Store hoặc Google Play; sau khi hủy, bạn vẫn dùng được đến hết kỳ đã thanh toán.",
               "Xóa tài khoản trong Dịch vụ hoặc gỡ ứng dụng không tự động hủy gói đăng ký. Để dừng, bạn phải tự hủy trong phần quản lý gói đăng ký của cửa hàng.",
               "Việc hoàn tiền tuân theo chính sách hoàn tiền của cửa hàng mà bạn đã thanh toán và được yêu cầu thông qua cửa hàng đó. Trường hợp pháp luật hiện hành trao cho bạn quyền rút lại giao dịch hoặc các quyền tương tự, Điều này không hạn chế các quyền đó.",

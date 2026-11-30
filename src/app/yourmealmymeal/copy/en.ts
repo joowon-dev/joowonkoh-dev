@@ -118,7 +118,7 @@ const en: Copy = {
     title: "Your Meal, My Meal Privacy Policy",
     description:
       "What information the iOS and Android app “Your Meal, My Meal” handles, who can see your photos and meal records, and how to delete your account.",
-    updatedAt: "November 28, 2026",
+    updatedAt: "November 30, 2026",
     sections: [
       {
         h: "1. Overview",
@@ -166,7 +166,7 @@ const en: Copy = {
             ],
           },
           { p: "The App does not access precise location, contacts, call history, health information or payment information." },
-          { p: "Payment for the “Remove Ads” subscription is handled by the Apple App Store or Google Play. The App does not receive your card number or other payment method details; whether you are subscribed is only checked on your device through the store and is not stored on the operator’s servers." },
+          { p: "Payment for the “Remove Ads” subscription is handled by the Apple App Store or Google Play, and the App does not receive your card number or other payment method details. To check whether you are subscribed and let you keep the subscription across devices, your account identifier and purchase history (the subscription product, purchase and expiry times, and the store’s transaction identifiers) are sent to RevenueCat, a subscription management service." },
         ],
       },
       {
@@ -210,6 +210,7 @@ const en: Copy = {
               "**Expo** — Notification delivery, via Apple APNs on iOS and Google FCM on Android. The notification text and device token are passed on.",
               "**Apple / Google** — Sign-in. We receive your email address.",
               "**Apple App Store / Google Play** — payment and management of the “Remove Ads” subscription. Payment information is handled by each store and is not passed to the App.",
+              "**RevenueCat** — checking and managing the status of the “Remove Ads” subscription. Your account identifier, purchase history (the subscription product, purchase and expiry times, and the store’s transaction identifiers), device type and OS, app version and country are transmitted. Its servers are in the United States.",
               "**Google AdMob** — Native ads, full-screen ads and rewarded ads. The advertising identifier, ad impression and click information, and device information are passed on.",
               "**Google Analytics for Firebase** — Usage statistics. App usage information, app instance ID and device information are passed on.",
               "**Cloudflare Workers and Durable Objects** — The Eat-Together Diner screen and real-time connection. They process your display name, seat, movements and greetings while you are in a room, and the addresses of photos you chose to show, and delete them when you leave the room. Parts of the request logs are kept for a few days to fix errors.",
@@ -280,7 +281,7 @@ const en: Copy = {
     title: "Your Meal, My Meal Terms of Service",
     description:
       "The terms of use for Your Meal, My Meal, the app for sharing meal photos with the people in your groups, along with the scope of responsibility and operator information.",
-    updatedAt: "November 28, 2026",
+    updatedAt: "November 30, 2026",
     sections: [
       {
         h: "Article 1 (Purpose)",
@@ -408,7 +409,7 @@ const en: Copy = {
           {
             ol: [
               "“Remove Ads” is a paid subscription that renews automatically every month. While you are subscribed, ads are not shown on the Service’s screens. The price is shown on the purchase screen and may differ by country and store.",
-              "Payment is made through the Apple App Store or Google Play, and the subscription is tied to the store account used to pay (your Apple Account or Google account). On another device using the same store account you can continue it with “Restore purchase”, but it does not carry over between iOS and Android.",
+              "Payment is made through the Apple App Store or Google Play. The subscription is tied to your account in the Service, so when you sign in with the same account you can use it without ads on any device, iOS or Android. Changing the payment method, cancelling and refunds are handled in the store you paid through.",
               "Unless you cancel at least 24 hours before the end of the current period, the subscription renews automatically for the same period and you are charged the subscription price at that time. You can cancel at any time in the subscription settings of the App Store or Google Play; after cancelling, you can keep using it until the end of the period already paid for.",
               "Deleting your account in the Service or removing the app does not cancel the subscription. To stop it, you must cancel it yourself in the store’s subscription settings.",
               "Refunds follow the refund policy of the store you paid through and are requested through that store. Where applicable law gives you a right of withdrawal or similar rights, this Article does not limit them.",

@@ -118,7 +118,7 @@ const fr: Copy = {
     title: "Politique de confidentialité de Ton repas, mon repas",
     description:
       "Les informations traitées par « Ton repas, mon repas », l’appli iOS et Android, qui peut voir tes photos et tes repas, et comment supprimer ton compte.",
-    updatedAt: "28 novembre 2026",
+    updatedAt: "30 novembre 2026",
     sections: [
       {
         h: "1. Présentation",
@@ -166,7 +166,7 @@ const fr: Copy = {
             ],
           },
           { p: "L’Application n’accède pas à votre position précise, à vos contacts, à votre historique d’appels, à vos données de santé ni à vos informations de paiement." },
-          { p: "Le paiement de l’abonnement « Supprimer les pubs » est traité par l’App Store d’Apple ou Google Play. L’Application ne reçoit ni votre numéro de carte ni aucune autre information de moyen de paiement ; le fait que vous soyez abonné est seulement vérifié sur votre appareil auprès de la boutique et n’est pas enregistré sur les serveurs de l’exploitant." },
+          { p: "Le paiement de l’abonnement « Supprimer les pubs » est traité par l’App Store d’Apple ou Google Play, et l’Application ne reçoit ni votre numéro de carte ni aucune autre information de moyen de paiement. Pour vérifier si vous êtes abonné et vous permettre de conserver l’abonnement sur plusieurs appareils, votre identifiant de compte et votre historique d’achat (produit d’abonnement, dates d’achat et d’expiration, identifiants de transaction de la boutique) sont transmis à RevenueCat, un service de gestion d’abonnements." },
         ],
       },
       {
@@ -210,6 +210,7 @@ const fr: Copy = {
               "**Expo** — Envoi des notifications, via Apple APNs sur iOS et Google FCM sur Android. Le texte de la notification et le jeton de l’appareil sont transmis.",
               "**Apple / Google** — Connexion. Nous recevons votre adresse e-mail.",
               "**Apple App Store / Google Play** — paiement et gestion de l’abonnement « Supprimer les pubs ». Les informations de paiement sont traitées par chaque boutique et ne sont pas transmises à l’Application.",
+              "**RevenueCat** — vérification et gestion de l’état de l’abonnement « Supprimer les pubs ». Sont transmis votre identifiant de compte, l’historique d’achat (produit d’abonnement, dates d’achat et d’expiration, identifiants de transaction de la boutique), le type d’appareil et le système d’exploitation, la version de l’application et le pays. Ses serveurs se trouvent aux États-Unis.",
               "**Google AdMob** — Publicités natives, publicités plein écran et publicités avec récompense. L’identifiant publicitaire, les données d’affichage et de clic des publicités et les informations sur l’appareil sont transmis.",
               "**Google Analytics for Firebase** — Statistiques d’utilisation. Les données d’utilisation de l’Application, l’ID d’instance de l’application et les informations sur l’appareil sont transmis.",
               "**Cloudflare Workers et Durable Objects** — Écran de la Cantine partagée et connexion en temps réel. Ils traitent votre nom affiché, votre place, vos mouvements et vos salutations pendant que vous êtes dans une salle, ainsi que les adresses des photos que vous avez choisi de montrer, et les suppriment quand vous quittez la salle. Une partie des journaux de requêtes est conservée quelques jours pour corriger les erreurs.",
@@ -280,7 +281,7 @@ const fr: Copy = {
     title: "Conditions d’utilisation de Ton repas, mon repas",
     description:
       "Les conditions d’utilisation de Ton repas, mon repas, l’application pour partager des photos de repas avec les personnes de vos groupes, l’étendue des responsabilités et les informations sur l’exploitant.",
-    updatedAt: "28 novembre 2026",
+    updatedAt: "30 novembre 2026",
     sections: [
       {
         h: "Article 1 (Objet)",
@@ -408,7 +409,7 @@ const fr: Copy = {
           {
             ol: [
               "« Supprimer les pubs » est un abonnement payant renouvelé automatiquement chaque mois. Tant que vous êtes abonné, aucune publicité n’est affichée sur les écrans du Service. Le prix est indiqué sur l’écran d’achat et peut varier selon le pays et la boutique.",
-              "Le paiement s’effectue via l’App Store d’Apple ou Google Play, et l’abonnement est lié au compte de la boutique utilisé pour payer (compte Apple ou compte Google). Sur un autre appareil utilisant le même compte, vous pouvez le retrouver avec « Restaurer l’achat », mais il n’est pas transférable entre iOS et Android.",
+              "Le paiement s’effectue via l’App Store d’Apple ou Google Play. L’abonnement est lié à votre compte du Service : en vous connectant avec le même compte, vous en bénéficiez sans publicité sur n’importe quel appareil, iOS ou Android. Le changement de moyen de paiement, la résiliation et les remboursements se font dans la boutique par laquelle vous avez payé.",
               "Sauf résiliation au moins 24 heures avant la fin de la période en cours, l’abonnement est renouvelé automatiquement pour la même durée et le prix de l’abonnement alors en vigueur vous est facturé. Vous pouvez résilier à tout moment dans la gestion des abonnements de l’App Store ou de Google Play ; après résiliation, vous continuez d’en bénéficier jusqu’à la fin de la période déjà payée.",
               "Supprimer votre compte dans le Service ou désinstaller l’application ne résilie pas l’abonnement. Pour y mettre fin, vous devez le résilier vous-même dans la gestion des abonnements de la boutique.",
               "Les remboursements suivent la politique de remboursement de la boutique par laquelle vous avez payé et se demandent auprès de celle-ci. Lorsque la loi applicable vous accorde un droit de rétractation ou des droits similaires, le présent article ne les limite pas.",
