@@ -127,7 +127,7 @@ const pt: Copy = {
     title: "Política de privacidade – Seu prato, meu prato",
     description:
       "Informações sobre os dados tratados pelo “Seu prato, meu prato”, app para iOS e Android, quem pode ver suas fotos e registros de refeições e como excluir sua conta.",
-    updatedAt: "28 de novembro de 2026",
+    updatedAt: "30 de novembro de 2026",
     sections: [
       {
         h: "1. Visão geral",
@@ -177,7 +177,7 @@ const pt: Copy = {
           {
             p: "O App não acessa sua localização exata, contatos, registro de chamadas, informações de saúde nem informações de pagamento.",
           },
-          { p: "O pagamento da assinatura “Remover anúncios” é processado pela App Store da Apple ou pelo Google Play. O App não recebe o número do seu cartão nem outros dados do meio de pagamento; se você é assinante é verificado apenas no seu aparelho, por meio da loja, e não é armazenado nos servidores do operador." },
+          { p: "O pagamento da assinatura “Remover anúncios” é processado pela App Store da Apple ou pelo Google Play, e o App não recebe o número do seu cartão nem outros dados do meio de pagamento. Para verificar se você é assinante e permitir que você mantenha a assinatura em vários aparelhos, o identificador da sua conta e o histórico de compras (produto da assinatura, datas de compra e de vencimento e identificadores de transação da loja) são enviados à RevenueCat, um serviço de gerenciamento de assinaturas." },
         ],
       },
       {
@@ -221,6 +221,7 @@ const pt: Copy = {
               "**Expo**: entrega de notificações. No iOS passam pelo Apple APNs e no Android pelo Google FCM. São transmitidos o texto da notificação e o token do dispositivo.",
               "**Apple / Google**: login. Recebemos seu endereço de e-mail.",
               "**Apple App Store / Google Play**: pagamento e gerenciamento da assinatura “Remover anúncios”. Os dados de pagamento são tratados por cada loja e não são repassados ao App.",
+              "**RevenueCat**: verificação e gerenciamento do status da assinatura “Remover anúncios”. São transmitidos o identificador da sua conta, o histórico de compras (produto da assinatura, datas de compra e de vencimento e identificadores de transação da loja), o tipo de aparelho e o sistema operacional, a versão do app e o país. Os servidores ficam nos Estados Unidos.",
               "**Google AdMob**: anúncios nativos, intersticiais e premiados. São transmitidos o identificador de publicidade, informações de exibição e cliques em anúncios e informações do dispositivo.",
               "**Google Analytics for Firebase**: estatísticas de uso. São transmitidos as informações de uso do App, o ID da instância do app e informações do dispositivo.",
               "**Cloudflare Workers e Durable Objects**: tela do Refeitório compartilhado e conexão em tempo real. Tratam seu nome de exibição, lugar, movimentos e saudações enquanto você está em uma sala, e os endereços das fotos que você decidiu mostrar, e os apagam quando você sai da sala. Para corrigir erros, parte dos registros de solicitações é guardada por alguns dias.",
@@ -293,7 +294,7 @@ const pt: Copy = {
     title: "Termos de uso – Seu prato, meu prato",
     description:
       "Condições de uso, limites de responsabilidade e informações do responsável pelo “Seu prato, meu prato”, app para compartilhar fotos das refeições com as pessoas do seu grupo.",
-    updatedAt: "28 de novembro de 2026",
+    updatedAt: "30 de novembro de 2026",
     sections: [
       {
         h: "Artigo 1 (Objetivo)",
@@ -421,7 +422,7 @@ const pt: Copy = {
           {
             ol: [
               "“Remover anúncios” é uma assinatura paga renovada automaticamente todo mês. Enquanto você for assinante, não são exibidos anúncios nas telas do Serviço. O preço aparece na tela de compra e pode variar conforme o país e a loja.",
-              "O pagamento é feito pela App Store da Apple ou pelo Google Play, e a assinatura fica vinculada à conta da loja usada para pagar (Conta Apple ou conta do Google). Em outro aparelho com a mesma conta da loja você pode continuar usando com “Restaurar compra”, mas ela não é transferida entre iOS e Android.",
+              "O pagamento é feito pela App Store da Apple ou pelo Google Play. A assinatura fica vinculada à sua conta no Serviço: ao entrar com a mesma conta, você pode usá-la sem anúncios em qualquer aparelho, iOS ou Android. A troca do meio de pagamento, o cancelamento e os reembolsos são feitos na loja pela qual você pagou.",
               "Se você não cancelar até 24 horas antes do fim do período em curso, a assinatura é renovada automaticamente pelo mesmo período e é cobrado o preço da assinatura vigente naquele momento. Você pode cancelar a qualquer momento no gerenciamento de assinaturas da App Store ou do Google Play; depois de cancelar, pode continuar usando até o fim do período já pago.",
               "Excluir sua conta no Serviço ou desinstalar o app não cancela a assinatura. Para encerrá-la, você mesmo precisa cancelá-la no gerenciamento de assinaturas da loja.",
               "Os reembolsos seguem a política de reembolso da loja pela qual você pagou e são solicitados por meio dela. Quando a legislação aplicável garantir a você direito de arrependimento ou direitos semelhantes, este Artigo não os limita.",
