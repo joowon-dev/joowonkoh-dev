@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 
-import MyTree from "./MyTree";
+import Entry from "./Entry";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a1630",
+  themeColor: "#5a0f18",
 };
 
-const TITLE = "🎄 내 크리스마스 트리";
-const DESCRIPTION = "사진 한 장으로 크리스마스 트리를 만들어 카톡으로 보내 보세요.";
+// 카톡 미리보기는 트리마다 같은 문구. 정적 페이지라 ?t= 마다 바꿀 수 없다.
+const TITLE = "🎄 크리스마스 트리가 도착했어요";
+const DESCRIPTION = "눌러서 열어 보세요.";
 const URL = "https://joowonkoh.com/playground/my-tree";
 
 export const metadata: Metadata = {
@@ -30,8 +32,18 @@ export const metadata: Metadata = {
 
 export default function MyTreePage() {
   return (
-    <div className="min-h-dvh bg-[linear-gradient(#0a1630,#1b3a5c)]">
-      <MyTree />
+    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_top,#8c1a26,#4a0b13_70%)]">
+      {/* 제목·메시지 글꼴. 캔버스도 이 이름(Gaegu)으로 그린다. */}
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap"
+        precedence="default"
+      />
+      <style>{`.mt-tree-title{font-family:Gaegu,"Apple SD Gothic Neo",sans-serif;font-weight:700}`}</style>
+      <Suspense fallback={null}>
+        <Entry />
+      </Suspense>
     </div>
   );
 }
