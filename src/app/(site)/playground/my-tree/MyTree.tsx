@@ -12,24 +12,38 @@ export default function MyTree() {
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);
   const [caption, setCaption] = useState(DEFAULT_CAPTION);
   const [error, setError] = useState("");
-  const [fontReady, setFontReady] = useState(false);
-
-  useEffect(() => {
-    document.fonts.load(`700 84px ${CAPTION_FONT}`).finally(() => setFontReady(true));
-  }, []);
 
   // 그리고, 보내기 버튼이 기다리지 않게 PNG 도 미리 만들어 둔다.
-  // (iOS 는 누른 뒤 오래 기다리면 공유 창을 막는다.)
+  // (iOS 는 누른 뒤 오래 기다리면 공유 창을 막는다.) 문구를 빨리 바꾸면 앞서 시작한
+  // toBlob 이 늦게 끝날 수 있어서, 마지막으로 그린 판의 것만 받는다.
   useEffect(() => {
     const cv = canvasRef.current;
     const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return;
-    drawCard(ctx, photo, caption);
-    blobRef.current = null;
-    cv.toBlob((b) => {
-      blobRef.current = b;
-    }, "image/png");
-  }, [photo, caption, fontReady]);
+    let live = true;
+    const render = () => {
+      if (!live) return;
+      drawCard(ctx, photo, caption);
+      blobRef.current = null;
+      cv.toBlob((b) => {
+        if (live) blobRef.current = b;
+      }, "image/png");
+    };
+    render();
+    // 웹 글꼴은 글자 묶음별로 받으므로, 지금 문구의 글자(한글 포함)를 받은 뒤 한 번 더 그린다.
+    document.fonts.load(`700 84px ${CAPTION_FONT}`, caption.trim() || DEFAULT_CAPTION).then(render, () => {});
+    return () => {
+      live = false;
+    };
+  }, [photo, caption]);
+
+  /** 미리 만든 PNG, 아직이면 지금 만든다. */
+  function currentBlob(): Promise<Blob | null> {
+    if (blobRef.current) return Promise.resolve(blobRef.current);
+    const cv = canvasRef.current;
+    if (!cv) return Promise.resolve(null);
+    return new Promise((r) => cv.toBlob(r, "image/png"));
+  }
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -50,7 +64,7 @@ export default function MyTree() {
   }
 
   async function send() {
-    const blob = blobRef.current;
+    const blob = await currentBlob();
     if (!blob) return;
     const file = new File([blob], FILE_NAME, { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) {
@@ -64,8 +78,9 @@ export default function MyTree() {
     download(blob);
   }
 
-  function save() {
-    if (blobRef.current) download(blobRef.current);
+  async function save() {
+    const blob = await currentBlob();
+    if (blob) download(blob);
   }
 
   return (
