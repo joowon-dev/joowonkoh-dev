@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import { TIMING } from "./scene";
 import { STAGE_H, STAGE_W, drawStage } from "./paint";
@@ -13,11 +13,12 @@ type Props = {
   /** 바뀌면 처음부터 다시 재생 */
   playKey: number;
   className?: string;
+  style?: CSSProperties;
   /** 그림을 못 읽었을 때 */
   onError?: () => void;
 };
 
-export default function Stage({ src, name, msg, playKey, className, onError }: Props) {
+export default function Stage({ src, name, msg, playKey, className, style, onError }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef({ name, msg });
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -77,7 +78,7 @@ export default function Stage({ src, name, msg, playKey, className, onError }: P
     <canvas
       ref={canvasRef}
       className={className}
-      style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}` }}
+      style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, ...style }}
       role="img"
       aria-label={`사람 여섯 명이 크리스마스 트리 모양으로 쌓이는 장면${msg ? ` — ${msg}` : ""}`}
     />

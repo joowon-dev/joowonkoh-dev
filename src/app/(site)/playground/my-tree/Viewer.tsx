@@ -24,10 +24,10 @@ export default function Viewer({ id }: { id: string }) {
   }, [id, retry]);
 
   return (
-    <div className="mx-auto flex max-w-[440px] flex-col gap-4 px-4 pb-16 pt-4">
+    <div className="mx-auto flex h-dvh max-w-[560px] flex-col items-center gap-3 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-[max(10px,env(safe-area-inset-top))]">
       {state.kind === "ok" ? (
         <>
-          <p className="text-center text-[15px] text-[#fff4e2]/80">
+          <p className="shrink-0 text-center text-[15px] text-[#fff4e2]/80">
             {state.tree.name ? `${state.tree.name}님이 보낸 ` : ""}크리스마스 트리 🎄
           </p>
           <Stage
@@ -36,9 +36,10 @@ export default function Viewer({ id }: { id: string }) {
             msg={state.tree.msg}
             playKey={playKey}
             onError={() => setState({ kind: "missing" })}
-            className="w-full rounded-[20px] shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
+            className="min-h-0 rounded-[18px] shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
+            style={{ width: "min(100%, calc((100dvh - 132px) * 0.5625))" }}
           />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid w-full max-w-[420px] shrink-0 grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setPlayKey((k) => k + 1)}
@@ -52,7 +53,7 @@ export default function Viewer({ id }: { id: string }) {
           </div>
         </>
       ) : (
-        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center text-[#fff4e2]">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center text-[#fff4e2]">
           {state.kind === "loading" && <p className="text-[16px]">트리 가져오는 중…</p>}
           {state.kind === "missing" && (
             <>

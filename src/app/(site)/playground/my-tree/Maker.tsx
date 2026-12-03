@@ -96,7 +96,8 @@ export default function Maker() {
   const busy = phase === "cutting" || phase === "saving";
 
   return (
-    <div className="mx-auto flex max-w-[440px] flex-col gap-4 px-4 pb-16 pt-4">
+    <div className="mx-auto flex max-w-[440px] flex-col gap-4 px-4 pb-[max(40px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))]">
+      <a href="/playground" className="-mb-2 self-start text-[13px] text-[#fff4e2]/60">← 플레이그라운드</a>
       <header className="text-center">
         <h1 className="mt-tree-title text-[34px] leading-tight text-[#fff4e2]">내가 크리스마스 트리</h1>
         <p className="mt-1 text-[14px] text-[#fff4e2]/70 break-keep">
@@ -104,7 +105,7 @@ export default function Maker() {
         </p>
       </header>
 
-      <div className="relative">
+      <div className="relative mx-auto" style={{ width: "min(100%, calc(72dvh * 0.5625))" }}>
         <Stage src={src} name={name} msg={msg} playKey={playKey} className="w-full rounded-[20px] shadow-[0_14px_40px_rgba(0,0,0,0.45)]" />
         {phase === "cutting" && (
           <div className="absolute inset-0 grid place-items-center rounded-[20px] bg-black/45 text-[16px] font-semibold text-white">

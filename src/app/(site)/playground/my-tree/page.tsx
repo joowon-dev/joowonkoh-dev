@@ -32,7 +32,8 @@ export const metadata: Metadata = {
 
 export default function MyTreePage() {
   return (
-    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_top,#8c1a26,#4a0b13_70%)]">
+    // 사이트 머리글·여백 위를 통째로 덮는 전체 화면(막대과자 게임과 같은 방식).
+    <div className="fixed inset-0 z-[60] overflow-y-auto overscroll-none bg-[radial-gradient(ellipse_at_top,#8c1a26,#4a0b13_70%)] [-webkit-tap-highlight-color:transparent]">
       {/* 제목·메시지 글꼴. 캔버스도 이 이름(Gaegu)으로 그린다. */}
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link
