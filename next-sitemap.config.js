@@ -65,6 +65,7 @@ module.exports = {
     "/playground/paste-gun",
     "/playground/desktop-tree",
     "/playground/desktop-cupid",
+    "/playground/my-tree",
   ],
   robotsTxtOptions: {
     policies: [{ userAgent: "*", allow: "/", disallow: ["/admin"] }],

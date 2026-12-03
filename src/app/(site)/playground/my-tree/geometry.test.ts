@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { coverCrop, treeLayout } from "./layout";
+import { coverCrop, treeLayout } from "./geometry";
 
 describe("treeLayout", () => {
   const L = treeLayout(1080, 1350);
