@@ -35,6 +35,7 @@ export default function Viewer({ id }: { id: string }) {
             name={state.tree.name}
             msg={state.tree.msg}
             playKey={playKey}
+            onError={() => setState({ kind: "missing" })}
             className="w-full rounded-[20px] shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
           />
           <div className="grid grid-cols-2 gap-2">

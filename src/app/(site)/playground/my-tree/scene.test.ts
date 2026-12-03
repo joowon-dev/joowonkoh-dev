@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { fitFigure, wrapLines } from "./layoutText";
 import { FIGURES, TIMING, sceneAt } from "./scene";
 
 describe("FIGURES", () => {
@@ -58,5 +59,29 @@ describe("sceneAt", () => {
     const s = sceneAt(TIMING.drop[0] + 0.05);
     expect(s.figures[0].alpha).toBeGreaterThan(0);
     expect(s.figures[0].y).toBeLessThan(FIGURES[0].y);
+  });
+});
+
+describe("fitFigure", () => {
+  it("세로로 긴 사람은 정해진 높이 그대로", () => {
+    expect(fitFigure(200, 500, 240, 162)).toEqual({ w: 96, h: 240 });
+  });
+  it("옆으로 넓은 그림은 폭을 막고 높이를 비율대로 줄인다", () => {
+    const f = fitFigure(900, 300, 240, 162);
+    expect(f.w).toBe(162);
+    expect(f.h).toBeCloseTo(54);
+  });
+});
+
+describe("wrapLines", () => {
+  const measure = (s: string) => [...s].length * 10;
+  it("폭에 맞춰 줄을 나누고 줄바꿈을 지킨다", () => {
+    expect(wrapLines("가나다라마바\n사", measure, 40, 4)).toEqual(["가나다라", "마바", "사"]);
+  });
+  it("줄이 넘치면 마지막 줄을 …로 끝낸다", () => {
+    const lines = wrapLines("가".repeat(30), measure, 40, 3);
+    expect(lines).toHaveLength(3);
+    expect(lines[2].endsWith("…")).toBe(true);
+    expect(measure(lines[2])).toBeLessThanOrEqual(40);
   });
 });

@@ -9,7 +9,7 @@ import { blobToDataUrl, isTreeId } from "./treeId";
 
 export type Tree = { img: string; name: string; msg: string };
 
-/** 링크 id 를 돌려준다. 시간당 한도를 넘기면 Error("limit"). */
+/** 링크 id 를 돌려준다. IP 시간당 한도면 Error("limit"), 전체 한도면 Error("full"). */
 export async function createTree(img: Blob, name: string, msg: string): Promise<string> {
   const dataUrl = await blobToDataUrl(img);
   const { data, error } = await getSupabase().rpc("my_tree_create", {
@@ -17,7 +17,7 @@ export async function createTree(img: Blob, name: string, msg: string): Promise<
     p_name: name.trim().slice(0, 12),
     p_msg: msg.trim().slice(0, 80),
   });
-  if (error) throw new Error(error.message.includes("limit") ? "limit" : "save");
+  if (error) throw new Error(/\blimit\b/.test(error.message) ? "limit" : /\bfull\b/.test(error.message) ? "full" : "save");
   if (typeof data !== "string" || !isTreeId(data)) throw new Error("save");
   return data;
 }

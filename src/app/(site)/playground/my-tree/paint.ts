@@ -1,3 +1,4 @@
+import { fitFigure, wrapLines } from "./layoutText";
 import { FIGURES, TIMING, sceneAt } from "./scene";
 
 /**
@@ -216,21 +217,6 @@ function garland(g: CanvasRenderingContext2D, x0: number, x1: number, y: number,
   }
 }
 
-function wrap(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {
-  const out: string[] = [];
-  for (const para of text.split(/\r?\n/)) {
-    let line = "";
-    for (const ch of [...para]) {
-      if (g.measureText(line + ch).width > maxW && line) {
-        out.push(line);
-        line = ch;
-      } else line += ch;
-    }
-    out.push(line);
-  }
-  return out.slice(0, 4);
-}
-
 function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   g.beginPath();
   g.moveTo(x + r, y);
@@ -264,7 +250,8 @@ export function drawStage(g: CanvasRenderingContext2D, t: number, { img, name, m
 
   // 사람들 — 위 줄부터 그려서 아래 줄이 앞에 온다. 다 쌓인 뒤엔 살랑살랑.
   const settled = t > TIMING.drop[TIMING.drop.length - 1] + 0.6;
-  const fw = img ? (FIG_H * img.width) / img.height : FIG_H * 0.45;
+  // 옆으로 넓은 그림(둘이 찍은 사진, 팔 벌린 사진)은 폭을 막아 서로 덮거나 무대 밖으로 안 나가게.
+  const { w: fw, h: fh } = img ? fitFigure(img.width, img.height, FIG_H, STAGE_W * 0.3) : { w: FIG_H * 0.45, h: FIG_H };
   s.figures.forEach((f, i) => {
     if (f.alpha <= 0) return;
     const cx = f.x * STAGE_W;
@@ -278,7 +265,7 @@ export function drawStage(g: CanvasRenderingContext2D, t: number, { img, name, m
       g.shadowColor = "rgba(0,0,0,0.35)";
       g.shadowBlur = 10;
       g.shadowOffsetY = 4;
-      g.drawImage(img, -fw / 2, -FIG_H, fw, FIG_H);
+      g.drawImage(img, -fw / 2, -fh, fw, fh);
     } else {
       // 사진 고르기 전 자리표시 — 사람 실루엣
       g.fillStyle = "rgba(255,255,255,0.25)";
@@ -343,9 +330,16 @@ export function drawStage(g: CanvasRenderingContext2D, t: number, { img, name, m
     const from = name.trim();
     g.save();
     g.globalAlpha = s.message;
-    g.font = `700 30px ${FONT}`;
-    const lines = wrap(g, text, STAGE_W - 120);
-    const lh = 36;
+    // 길면 글자를 줄여 네 줄 안에, 그래도 넘치면 다섯째 줄을 「…」로.
+    let size = 30;
+    let lines: string[] = [];
+    for (size of [30, 26, 22]) {
+      g.font = `700 ${size}px ${FONT}`;
+      lines = wrapLines(text, (x) => g.measureText(x).width, STAGE_W - 120, 99);
+      if (lines.length <= 4) break;
+    }
+    if (lines.length > 4) lines = wrapLines(text, (x) => g.measureText(x).width, STAGE_W - 120, 5);
+    const lh = size * 1.2;
     const h = 40 + lines.length * lh + (from ? 34 : 0);
     const y = STAGE_H - h - 26 + (1 - s.message) * 30;
     g.shadowColor = "rgba(0,0,0,0.35)";

@@ -13,29 +13,36 @@ type Props = {
   /** 바뀌면 처음부터 다시 재생 */
   playKey: number;
   className?: string;
+  /** 그림을 못 읽었을 때 */
+  onError?: () => void;
 };
 
-export default function Stage({ src, name, msg, playKey, className }: Props) {
+export default function Stage({ src, name, msg, playKey, className, onError }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef({ name, msg });
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const onErrorRef = useRef(onError);
 
   useEffect(() => {
     textRef.current = { name, msg };
-  }, [name, msg]);
+    onErrorRef.current = onError;
+    // 캔버스 글자는 DOM 에 같은 글꼴 글자가 없으면 웹 글꼴을 안 받는다. 지금 문구의 글자로 직접 받아 둔다.
+    void document.fonts.load(`700 30px Gaegu`, `${name}${msg}메리 크리스마스! from.`).catch(() => {});
+  }, [name, msg, onError]);
 
   useEffect(() => {
-    if (!src) {
-      imgRef.current = null;
-      return;
-    }
+    // 사진을 바꾸면 새 그림이 올 때까지 옛 사람으로 재생하지 않는다.
+    imgRef.current = null;
+    if (!src) return;
     const img = new Image();
     img.onload = () => {
       imgRef.current = img;
     };
+    img.onerror = () => onErrorRef.current?.();
     img.src = src;
     return () => {
       img.onload = null;
+      img.onerror = null;
     };
   }, [src]);
 

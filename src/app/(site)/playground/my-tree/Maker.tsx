@@ -58,10 +58,13 @@ export default function Maker() {
       setLink(`${location.origin}/playground/my-tree?t=${id}`);
       setPhase("done");
     } catch (e) {
+      const code = (e as Error).message;
       setError(
-        (e as Error).message === "limit"
+        code === "limit"
           ? "잠깐 너무 많이 만들었어요. 한 시간 뒤에 다시 해 주세요."
-          : "링크를 못 만들었어요. 인터넷을 확인하고 다시 눌러 주세요.",
+          : code === "full"
+            ? "오늘은 트리가 너무 많이 만들어졌어요. 내일 다시 해 주세요."
+            : "링크를 못 만들었어요. 인터넷을 확인하고 다시 눌러 주세요.",
       );
       setPhase("ready");
     }
@@ -159,7 +162,8 @@ export default function Maker() {
               maxLength={80}
               rows={2}
               onChange={(e) => {
-                setMsg(e.target.value);
+                // 줄바꿈은 세 번까지 — 카드가 네 줄 안에 들어가게
+                setMsg(e.target.value.split("\n").slice(0, 4).join("\n"));
                 setLink("");
               }}
               placeholder="메리 크리스마스! 올해도 고마웠어"

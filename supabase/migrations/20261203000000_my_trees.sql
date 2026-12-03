@@ -2,7 +2,10 @@
 --
 -- 트리 하나 = 오려 낸 사람 그림(작은 webp/png data URL) + 이름 + 한마디. 원본 사진은 안 받는다.
 -- 표는 아무도 직접 못 읽고 못 쓴다(RLS 켜고 정책 없음). 브라우저는 아래 두 함수로만 만난다.
---   my_tree_create(img, name, msg) — 넣고 링크 id(10자)를 돌려준다. IP 당 시간당 20개까지.
+--   my_tree_create(img, name, msg) — 넣고 링크 id(10자)를 돌려준다.
+--     한도: IP 당 시간당 20개(limit) + 하루 1500개·전체 150MB(full).
+--     IP 헤더(x-forwarded-for)는 보내는 쪽이 꾸밀 수 있어서 IP 한도만으로는 못 막는다 —
+--     DB(무료 500MB)를 같이 쓰는 다른 기능이 쓰기 실패하지 않도록 전체 상한을 따로 둔다.
 --   my_tree_get(id)                — 2027-01-31(KST)까지만 돌려준다. 그 뒤엔 null, 표는 그 뒤에 지운다.
 
 create table if not exists public.my_trees (
@@ -41,6 +44,15 @@ begin
     raise exception 'closed';
   end if;
   v_ip := nullif(trim(v_ip), '');
+
+  -- 개수를 센 뒤 넣기까지 같은 IP 의 동시 요청이 끼어들지 못하게(전체 한도도 같은 잠금으로)
+  perform pg_advisory_xact_lock(hashtext('my_trees'));
+
+  if (select count(*) from public.my_trees where created_at > now() - interval '1 day') >= 1500
+     or (select coalesce(sum(octet_length(img)), 0) from public.my_trees) >= 150 * 1024 * 1024 then
+    raise exception 'full';
+  end if;
+
   if v_ip is not null and (
     select count(*) from public.my_trees
     where ip = v_ip and created_at > now() - interval '1 hour'
