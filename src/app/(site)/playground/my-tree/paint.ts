@@ -19,27 +19,34 @@ function rng(seed: number) {
 
 // ── 니트 배경 ──────────────────────────────────────────────
 
-let knitCache: HTMLCanvasElement | null = null;
+export type View = { x0: number; y0: number; w: number; h: number };
 
-function knit(): HTMLCanvasElement {
-  if (knitCache) return knitCache;
+let knitCache: { key: string; c: HTMLCanvasElement } | null = null;
+
+/** 화면 전체(무대 좌표 w×h)를 덮는 니트(골지 + 코). */
+function knit(w: number, h: number): HTMLCanvasElement {
+  // 안전장치: 아무리 커도 4000px 까지만(넘으면 늘여 그린다)
+  const W = Math.max(1, Math.min(4000, Math.ceil(w)));
+  const H = Math.max(1, Math.min(4000, Math.ceil(h)));
+  const key = `${W}x${H}`;
+  if (knitCache?.key === key) return knitCache.c;
   const c = document.createElement("canvas");
-  c.width = STAGE_W;
-  c.height = STAGE_H;
+  c.width = W;
+  c.height = H;
   const g = c.getContext("2d")!;
   g.fillStyle = "#9b1826";
-  g.fillRect(0, 0, STAGE_W, STAGE_H);
+  g.fillRect(0, 0, W, H);
 
   // 골지: 가는 세로 줄을 번갈아
-  for (let x = 0; x < STAGE_W; x += 12) {
+  for (let x = 0; x < W; x += 12) {
     g.fillStyle = (x / 12) % 2 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.03)";
-    g.fillRect(x, 0, 6, STAGE_H);
+    g.fillRect(x, 0, 6, H);
   }
   // 코 하나하나: 작은 V 자
   g.strokeStyle = "rgba(0,0,0,0.12)";
   g.lineWidth = 1.5;
-  for (let y = 0; y < STAGE_H; y += 10) {
-    for (let x = 0; x < STAGE_W; x += 12) {
+  for (let y = 0; y < H; y += 10) {
+    for (let x = 0; x < W; x += 12) {
       g.beginPath();
       g.moveTo(x + 1, y);
       g.lineTo(x + 6, y + 6);
@@ -47,30 +54,13 @@ function knit(): HTMLCanvasElement {
       g.stroke();
     }
   }
-  // 꽈배기 두 줄(양옆)
-  for (const cx of [62, STAGE_W - 62]) {
-    for (const phase of [0, Math.PI]) {
-      g.beginPath();
-      for (let y = -20; y <= STAGE_H + 20; y += 4) {
-        const x = cx + Math.sin(y / 38 + phase) * 26;
-        if (y === -20) g.moveTo(x, y);
-        else g.lineTo(x, y);
-      }
-      g.lineWidth = 16;
-      g.strokeStyle = "rgba(0,0,0,0.22)";
-      g.stroke();
-      g.lineWidth = 10;
-      g.strokeStyle = "rgba(255,120,120,0.16)";
-      g.stroke();
-    }
-  }
   // 그림자 테두리
-  const v = g.createRadialGradient(STAGE_W / 2, STAGE_H / 2, STAGE_H * 0.3, STAGE_W / 2, STAGE_H / 2, STAGE_H * 0.75);
+  const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
   v.addColorStop(0, "rgba(0,0,0,0)");
   v.addColorStop(1, "rgba(0,0,0,0.35)");
   g.fillStyle = v;
-  g.fillRect(0, 0, STAGE_W, STAGE_H);
-  knitCache = c;
+  g.fillRect(0, 0, W, H);
+  knitCache = { key, c };
   return c;
 }
 
@@ -107,8 +97,9 @@ function tinyTree(g: CanvasRenderingContext2D, x: number, y: number, s: number) 
 
 const DECO = (() => {
   const r = rng(1225);
-  const sparkles = Array.from({ length: 34 }, () => ({ x: r() * STAGE_W, y: r() * STAGE_H, r: 5 + r() * 6, p: r() * 6 }));
-  const trees = Array.from({ length: 9 }, () => ({ x: 30 + r() * (STAGE_W - 60), y: 40 + r() * (STAGE_H - 80), s: 22 + r() * 8 }));
+  // 위치는 화면 비율(0..1) — 화면 크기가 어떻든 고르게 흩어진다
+  const sparkles = Array.from({ length: 40 }, () => ({ x: r(), y: r(), r: 5 + r() * 6, p: r() * 6 }));
+  const trees = Array.from({ length: 11 }, () => ({ x: 0.04 + r() * 0.92, y: 0.04 + r() * 0.92, s: 22 + r() * 8 }));
   const snow = Array.from({ length: 70 }, () => ({ x: r(), sp: 30 + r() * 50, r: 2 + r() * 5, drift: r() * 6, o: r() }));
   return { sparkles, trees, snow };
 })();
@@ -188,33 +179,64 @@ function star(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, gl
   g.restore();
 }
 
-/** 한 줄을 가로지르는 늘어진 가랜드. p 는 0..1(왼쪽부터 그려진 만큼). */
-function garland(g: CanvasRenderingContext2D, x0: number, x1: number, y: number, p: number, t: number, seed: number) {
+const easeBack = (p: number) => {
+  const c = 1.7;
+  return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);
+};
+
+/**
+ * 트리를 대각선으로 감싸며 늘어지는 구슬 줄. (x0,y0)→(x1,y1), p 는 0..1(왼쪽부터 그려진 만큼).
+ * 굵은 잎 줄은 사람 목에 걸린 목줄처럼 보여서, 가는 금 구슬 + 작은 전구로 바꿨다.
+ */
+function swag(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, p: number, t: number) {
   if (p <= 0) return;
-  const sag = 16;
-  const steps = Math.ceil(((x1 - x0) / 9) * p);
-  const r = rng(seed);
-  for (let i = 0; i <= steps; i++) {
-    const u = i / ((x1 - x0) / 9);
-    const x = x0 + (x1 - x0) * u;
-    const yy = y + Math.sin(u * Math.PI) * sag;
-    const a = r() * Math.PI * 2;
-    g.fillStyle = i % 2 ? "#2b7a46" : "#1f6038";
-    g.beginPath();
-    g.ellipse(x, yy, 9, 5, a, 0, Math.PI * 2);
-    g.fill();
-    if (i % 4 === 0) {
-      g.fillStyle = "#d7262f";
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  const n = Math.round(len / 7);
+  const sag = len * 0.09;
+  const at = (u: number) => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag] as const;
+  for (let i = 0; i <= n * p; i++) {
+    const [x, y] = at(i / n);
+    if (i % 6 === 3) {
+      const on = Math.sin(t * 3 + i * 1.7) > -0.2;
+      const c = ["#ff5a5a", "#ffd24a", "#7fd3ff", "#8dff9e"][(i / 6) % 4 | 0];
+      g.save();
+      if (on) {
+        g.shadowColor = c;
+        g.shadowBlur = 10;
+      }
+      g.fillStyle = on ? c : "rgba(255,255,255,0.35)";
       g.beginPath();
-      g.arc(x + 3, yy + 2, 3.2, 0, Math.PI * 2);
+      g.ellipse(x, y + 4, 3.2, 4.6, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    } else {
+      g.fillStyle = i % 2 ? "#f6d27a" : "#e2b04a";
+      g.beginPath();
+      g.arc(x, y, 2.6, 0, Math.PI * 2);
       g.fill();
     }
-    if (i % 5 === 2) {
-      const on = Math.sin(t * 4 + i) > 0;
-      g.fillStyle = on ? "#fff3b0" : "#c9a640";
-      g.fillRect(x - 2.5, yy - 2.5, 5, 5);
-    }
   }
+}
+
+/** 반짝이는 오너먼트 공. k 는 0..1(톡 튀어나오는 정도). */
+function bauble(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, k: number) {
+  if (k <= 0) return;
+  const rr = r * easeBack(k);
+  g.save();
+  g.fillStyle = "#c9a23f";
+  g.fillRect(x - rr * 0.3, y - rr - rr * 0.28, rr * 0.6, rr * 0.32);
+  const grad = g.createRadialGradient(x - rr * 0.35, y - rr * 0.35, rr * 0.1, x, y, rr);
+  grad.addColorStop(0, "#ffffff");
+  grad.addColorStop(0.25, color);
+  grad.addColorStop(1, "rgba(0,0,0,0.55)");
+  g.fillStyle = color;
+  g.beginPath();
+  g.arc(x, y, rr, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = grad;
+  g.globalAlpha = 0.55;
+  g.fill();
+  g.restore();
 }
 
 function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -227,11 +249,6 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
   g.closePath();
 }
 
-const easeBack = (p: number) => {
-  const c = 1.7;
-  return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2);
-};
-
 // ── 한 장면 ────────────────────────────────────────────────
 
 export type StageInput = {
@@ -240,18 +257,40 @@ export type StageInput = {
   msg: string;
 };
 
-/** g 는 STAGE_W×STAGE_H 좌표로 맞춰 둔 상태여야 한다(부르는 쪽이 scale). */
-export function drawStage(g: CanvasRenderingContext2D, t: number, { img, name, msg }: StageInput) {
+/**
+ * g 는 STAGE_W×STAGE_H 좌표로 맞춰 둔 상태여야 한다(부르는 쪽이 scale·translate).
+ * view 는 화면 전체가 무대 좌표로 어디부터 어디까지인지 — 배경·눈·반짝이는 화면 끝까지 그린다.
+ */
+export function drawStage(
+  g: CanvasRenderingContext2D,
+  t: number,
+  { img, name, msg }: StageInput,
+  view: View = { x0: 0, y0: 0, w: STAGE_W, h: STAGE_H },
+) {
   const s = sceneAt(t);
-  g.drawImage(knit(), 0, 0);
+  g.drawImage(knit(view.w, view.h), view.x0, view.y0, view.w, view.h);
 
-  for (const tr of DECO.trees) tinyTree(g, tr.x, tr.y, tr.s);
-  for (const sp of DECO.sparkles) sparkle(g, sp.x, sp.y, sp.r, 0.55 + 0.45 * Math.sin(t * 2 + sp.p));
+  const vx = (u: number) => view.x0 + u * view.w;
+  const vy = (u: number) => view.y0 + u * view.h;
+  for (const tr of DECO.trees) tinyTree(g, vx(tr.x), vy(tr.y), tr.s);
+  for (const sp of DECO.sparkles) sparkle(g, vx(sp.x), vy(sp.y), sp.r, 0.55 + 0.45 * Math.sin(t * 2 + sp.p));
 
   // 사람들 — 위 줄부터 그려서 아래 줄이 앞에 온다. 다 쌓인 뒤엔 살랑살랑.
   const settled = t > TIMING.drop[TIMING.drop.length - 1] + 0.6;
   // 옆으로 넓은 그림(둘이 찍은 사진, 팔 벌린 사진)은 폭을 막아 서로 덮거나 무대 밖으로 안 나가게.
   const { w: fw, h: fh } = img ? fitFigure(img.width, img.height, FIG_H, STAGE_W * 0.3) : { w: FIG_H * 0.45, h: FIG_H };
+  // 구슬 줄 — 트리 모양을 대각선으로 감되 사람 뒤에 그려 사이사이로만 보이게(앞에 그리면 목줄처럼 보인다)
+  const row3 = FIGURES.filter((f) => f.row === 2).map((f) => f.x * STAGE_W);
+  const apexY = FIGURES[0].y * STAGE_H - FIG_H * 0.35;
+  const baseY = FIGURES[3].y * STAGE_H + FIG_H * 0.38;
+  const half = (Math.max(...row3) - Math.min(...row3)) / 2 + fw * 0.45;
+  const edge = (f: number, side: -1 | 1) => [STAGE_W / 2 + side * half * f, apexY + (baseY - apexY) * f] as const;
+  [0.3, 0.58, 0.86].forEach((f, k) => {
+    const p = Math.min(1, Math.max(0, s.garland * 3 - k));
+    const [lx, ly] = edge(f - 0.06, -1);
+    const [rx, ry] = edge(Math.min(1, f + 0.1), 1);
+    swag(g, lx, ly, rx, ry, p, t);
+  });
   s.figures.forEach((f, i) => {
     if (f.alpha <= 0) return;
     const cx = f.x * STAGE_W;
@@ -278,13 +317,18 @@ export function drawStage(g: CanvasRenderingContext2D, t: number, { img, name, m
     g.restore();
   });
 
-  // 가랜드 — 줄마다 차례로 감긴다
-  const rows = [0, 1, 2];
-  rows.forEach((row) => {
-    const p = Math.min(1, Math.max(0, s.garland * 3 - row));
-    const xs = FIGURES.filter((f) => f.row === row).map((f) => f.x * STAGE_W);
-    const y = FIGURES.find((f) => f.row === row)!.y * STAGE_H + FIG_H * 0.02;
-    garland(g, Math.min(...xs) - fw * 0.55, Math.max(...xs) + fw * 0.55, y, p, t, 31 + row);
+  // 오너먼트는 사람 사이 빈자리에만(얼굴·몸을 가리지 않게)
+  const BAUBLES: [number, number, string][] = [
+    [0.5, 0.44, "#d7262f"],
+    [0.375, 0.61, "#e2b04a"],
+    [0.625, 0.61, "#3a7bd5"],
+    [0.19, 0.43, "#e2b04a"],
+    [0.81, 0.43, "#d7262f"],
+    [0.09, 0.66, "#3a7bd5"],
+    [0.91, 0.66, "#e2b04a"],
+  ];
+  BAUBLES.forEach(([x, y, c], i) => {
+    bauble(g, x * STAGE_W, y * STAGE_H, 11, c, Math.min(1, Math.max(0, s.garland * 1.6 - i * 0.08)));
   });
 
   // 별
@@ -298,8 +342,8 @@ export function drawStage(g: CanvasRenderingContext2D, t: number, { img, name, m
   if (s.snow > 0) {
     g.fillStyle = "#fff";
     for (const f of DECO.snow) {
-      const y = ((t * f.sp + f.o * STAGE_H) % (STAGE_H + 20)) - 10;
-      const x = f.x * STAGE_W + Math.sin(t + f.drift) * 10;
+      const y = view.y0 + ((t * f.sp + f.o * view.h) % (view.h + 20)) - 10;
+      const x = vx(f.x) + Math.sin(t + f.drift) * 10;
       g.globalAlpha = s.snow * (0.45 + f.o * 0.5);
       g.beginPath();
       g.arc(x, y, f.r, 0, Math.PI * 2);

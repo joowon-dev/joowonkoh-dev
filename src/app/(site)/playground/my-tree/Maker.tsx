@@ -24,6 +24,7 @@ export default function Maker() {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
   const [playKey, setPlayKey] = useState(0);
+  const [sheet, setSheet] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -94,57 +95,56 @@ export default function Maker() {
   }
 
   const busy = phase === "cutting" || phase === "saving";
+  const btn = "rounded-[14px] py-3.5 text-[16px] font-semibold transition active:scale-[0.98] disabled:opacity-50";
 
   return (
-    <div className="mx-auto flex max-w-[440px] flex-col gap-4 px-4 pb-[max(40px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))]">
-      <a href="/playground" className="-mb-2 self-start text-[13px] text-[#fff4e2]/60">← 플레이그라운드</a>
-      <header className="text-center">
-        <h1 className="mt-tree-title text-[34px] leading-tight text-[#fff4e2]">내가 크리스마스 트리</h1>
-        <p className="mt-1 text-[14px] text-[#fff4e2]/70 break-keep">
-          사진 한 장이면 내가 여섯 명이 돼서 트리를 쌓아요. 링크로 보내 보세요.
-        </p>
-      </header>
+    <div className="relative h-dvh overflow-hidden">
+      <Stage src={src} name={name} msg={msg} playKey={playKey} insetTop={24} insetBottom={104} />
 
-      <div className="relative mx-auto" style={{ width: "min(100%, calc(72dvh * 0.5625))" }}>
-        <Stage src={src} name={name} msg={msg} playKey={playKey} className="w-full rounded-[20px] shadow-[0_14px_40px_rgba(0,0,0,0.45)]" />
-        {phase === "cutting" && (
-          <div className="absolute inset-0 grid place-items-center rounded-[20px] bg-black/45 text-[16px] font-semibold text-white">
-            사람만 오려 내는 중…
-          </div>
-        )}
-      </div>
-
-      {src && (
-        <button
-          type="button"
-          onClick={() => setPlayKey((k) => k + 1)}
-          className="self-center text-[14px] text-[#fff4e2]/75 underline underline-offset-4"
-        >
-          ↻ 처음부터 다시 보기
-        </button>
+      {phase === "cutting" && (
+        <div className="absolute inset-0 grid place-items-center bg-black/40 text-[17px] font-semibold text-white">
+          사람만 오려 내는 중…
+        </div>
       )}
 
-      <label
-        className={`rounded-[14px] bg-[#fff4e2] py-3.5 text-center text-[16px] font-semibold text-[#5a1018] transition active:scale-[0.98] ${busy ? "pointer-events-none opacity-50" : "cursor-pointer"}`}
-      >
-        {src ? "사진 바꾸기" : "📷 사진 고르기"}
-        <input
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          disabled={busy}
-          onChange={(e) => {
-            void pick(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </label>
-      {!src && <p className="-mt-2 text-center text-[12px] text-[#fff4e2]/55">전신이 나온 사진이 제일 잘 돼요. 두 팔을 머리 위로 모으면 더 트리 같아요!</p>}
+      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[440px] flex-col gap-2 px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+        {error && !sheet && (
+          <p className="rounded-[10px] bg-black/40 px-3 py-2 text-center text-[14px] text-[#ffd0d0]">{error}</p>
+        )}
+        <div className={src ? "grid grid-cols-[1fr_1.4fr] gap-2" : "grid"}>
+          <label className={`${btn} cursor-pointer bg-[#fff4e2] text-center text-[#5a1018] ${busy ? "pointer-events-none opacity-50" : ""}`}>
+            {src ? "사진 바꾸기" : "📷 사진 고르기"}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              disabled={busy}
+              onChange={(e) => {
+                void pick(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          {src && (
+            <button type="button" onClick={() => setSheet(true)} disabled={busy} className={`${btn} bg-[#1f7a4a] text-white`}>
+              🎁 보내기
+            </button>
+          )}
+        </div>
+      </div>
 
-      {src && (
-        <>
-          <label className="flex flex-col gap-1.5 text-[13px] text-[#fff4e2]/70">
-            보내는 사람 (선택)
+      {sheet && (
+        <div className="absolute inset-0 flex items-end bg-black/35" onClick={() => setSheet(false)}>
+          <div
+            className="mx-auto flex w-full max-w-[480px] flex-col gap-3 rounded-t-[22px] bg-[#5a0f18] px-4 pb-[max(18px,env(safe-area-inset-bottom))] pt-4 shadow-[0_-10px_30px_rgba(0,0,0,0.4)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-[16px] font-semibold text-[#fff4e2]">한마디 남기기</p>
+              <button type="button" onClick={() => setSheet(false)} aria-label="닫기" className="px-2 text-[22px] leading-none text-[#fff4e2]/70">
+                ×
+              </button>
+            </div>
             <input
               value={name}
               maxLength={12}
@@ -152,12 +152,10 @@ export default function Maker() {
                 setName(e.target.value);
                 setLink("");
               }}
-              placeholder="주원"
-              className="rounded-[12px] bg-white/12 px-4 py-3 text-[16px] text-[#fff4e2] outline-none placeholder:text-[#fff4e2]/35 focus:bg-white/18"
+              placeholder="보내는 사람 (선택)"
+              aria-label="보내는 사람"
+              className="rounded-[12px] bg-white/12 px-4 py-3 text-[16px] text-[#fff4e2] outline-none placeholder:text-[#fff4e2]/40 focus:bg-white/18"
             />
-          </label>
-          <label className="flex flex-col gap-1.5 text-[13px] text-[#fff4e2]/70">
-            한마디 ({[...msg].length}/80)
             <textarea
               value={msg}
               maxLength={80}
@@ -168,42 +166,30 @@ export default function Maker() {
                 setLink("");
               }}
               placeholder="메리 크리스마스! 올해도 고마웠어"
-              className="resize-none rounded-[12px] bg-white/12 px-4 py-3 text-[16px] text-[#fff4e2] outline-none placeholder:text-[#fff4e2]/35 focus:bg-white/18"
+              aria-label="한마디"
+              className="resize-none rounded-[12px] bg-white/12 px-4 py-3 text-[16px] text-[#fff4e2] outline-none placeholder:text-[#fff4e2]/40 focus:bg-white/18"
             />
-          </label>
-
-          {!link ? (
-            <button
-              type="button"
-              onClick={makeLink}
-              disabled={busy}
-              className="rounded-[14px] bg-[#1f7a4a] py-3.5 text-[16px] font-semibold text-white transition active:scale-[0.98] disabled:opacity-50"
-            >
-              {phase === "saving" ? "링크 만드는 중…" : "🎁 링크 만들기"}
-            </button>
-          ) : (
-            <div className="flex flex-col gap-2 rounded-[16px] bg-white/10 p-3">
-              <p className="break-all text-center text-[13px] text-[#fff4e2]/85 select-all">{link}</p>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={share} className="rounded-[12px] bg-[#fff4e2] py-3 text-[15px] font-semibold text-[#5a1018]">
-                  보내기
-                </button>
-                <button type="button" onClick={copy} className="rounded-[12px] bg-white/15 py-3 text-[15px] font-semibold text-[#fff4e2]">
-                  {copied ? "복사했어요 ✓" : "링크 복사"}
-                </button>
-              </div>
-              <a href={link} target="_blank" rel="noreferrer" className="text-center text-[13px] text-[#fff4e2]/70 underline underline-offset-4">
-                받는 사람 화면 열어 보기
-              </a>
-            </div>
-          )}
-        </>
+            {!link ? (
+              <button type="button" onClick={makeLink} disabled={busy} className={`${btn} bg-[#1f7a4a] text-white`}>
+                {phase === "saving" ? "링크 만드는 중…" : "링크 만들기"}
+              </button>
+            ) : (
+              <>
+                <p className="break-all rounded-[10px] bg-black/20 px-3 py-2 text-center text-[13px] text-[#fff4e2]/85 select-all">{link}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={share} className={`${btn} bg-[#fff4e2] text-[#5a1018]`}>
+                    보내기
+                  </button>
+                  <button type="button" onClick={copy} className={`${btn} bg-white/15 text-[#fff4e2]`}>
+                    {copied ? "복사했어요 ✓" : "링크 복사"}
+                  </button>
+                </div>
+              </>
+            )}
+            {error && <p className="text-center text-[14px] text-[#ffd0d0]">{error}</p>}
+          </div>
+        </div>
       )}
-
-      {error && <p className="text-center text-[14px] text-[#ffb3b3]">{error}</p>}
-      <p className="text-center text-[11px] leading-relaxed text-[#fff4e2]/45 break-keep">
-        원본 사진은 이 기기 밖으로 안 나가요. 링크를 만들면 오려 낸 사람 그림과 한마디만 저장되고, 2027년 1월 31일이 지나면 열리지 않아요.
-      </p>
     </div>
   );
 }
