@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import Stalk from "./Stalk";
-import { DETENTS, RING_SIZES } from "./detents";
+import { RING_SIZES } from "./detents";
 import { IDLE, type Mode, type Motor, placeWipers, stepMotor, wiperAngle, type Wiper } from "./wiper";
 
 /** 대시보드 높이(CSS px). 와이퍼 축이 이 밑에 숨는다. */
@@ -502,30 +502,6 @@ export default function SnowWiper() {
         className="pointer-events-none absolute inset-0"
         style={{ boxShadow: "inset 0 0 120px 30px rgba(10,20,45,0.35)" }}
       />
-
-      {/* 핸들 윗부분과 그 너머 계기판 — 와이퍼 단수가 켜진다 */}
-      <div
-        className="pointer-events-none absolute left-[36%] -translate-x-1/2 rounded-full"
-        style={{
-          width: "min(70vw, 620px)",
-          aspectRatio: "1",
-          bottom: `calc(${DASH_H}px - min(70vw, 620px) + min(26vw, 170px))`,
-          border: "clamp(18px, 3vw, 28px) solid #1b1d25",
-          boxShadow:
-            "inset 0 4px 0 rgba(255,255,255,0.07), 0 3px 0 rgba(255,255,255,0.08), 0 10px 24px rgba(0,0,0,0.35)",
-        }}
-      />
-      <div
-        className="sw-font pointer-events-none absolute left-[36%] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-[#0d0f14]/90 px-3 py-2 text-[11px] tracking-wider shadow-lg sm:gap-3 sm:text-sm"
-        style={{ bottom: DASH_H + 54 }}
-      >
-        {DETENTS.map((d) => (
-          <span key={d.mode} className={d.mode === mode ? "text-[#ffcf5a]" : "text-white/25"}>
-            {d.label}
-          </span>
-        ))}
-        <span className="ml-1 inline-block rounded-full bg-[#f2f6fd]" style={{ width: 4 + ring * 3, height: 4 + ring * 3 }} />
-      </div>
 
       {/* 대시보드 */}
       <div
