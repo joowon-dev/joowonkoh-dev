@@ -1,18 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { placeWipers, WIPE_MS, wiperAngle, type Wiper } from "./wiper";
+import Stalk from "./Stalk";
+import { DETENTS, RING_SIZES } from "./detents";
+import { IDLE, type Mode, type Motor, placeWipers, stepMotor, wiperAngle, type Wiper } from "./wiper";
 
 /** 대시보드 높이(CSS px). 와이퍼 축이 이 밑에 숨는다. */
-const DASH_H = 88;
-
-const BRUSHES = [
-  { key: "thin", label: "손톱", r: 6 },
-  { key: "finger", label: "손가락", r: 13 },
-  { key: "palm", label: "손바닥", r: 26 },
-] as const;
+const DASH_H = 64;
+/** 처음 링 칸(손가락 굵기) */
+const START_RING = 1;
 
 type Pt = { x: number; y: number };
 
@@ -199,8 +196,8 @@ function drawWiper(ctx: CanvasRenderingContext2D, wp: Wiper, a: number) {
 }
 
 /** 와이퍼 "슥—" 소리. 걸러 낸 잡음을 왕복마다 한 번씩. */
-function playWipe(audio: AudioContext) {
-  const dur = WIPE_MS / 1000;
+function playWipe(audio: AudioContext, ms: number) {
+  const dur = ms / 1000;
   const len = Math.floor(audio.sampleRate * dur);
   const buf = audio.createBuffer(1, len, audio.sampleRate);
   const data = buf.getChannelData(0);
@@ -214,9 +211,9 @@ function playWipe(audio: AudioContext) {
   const gain = audio.createGain();
   const t0 = audio.currentTime;
   gain.gain.setValueAtTime(0, t0);
-  // 한 번 쓸 때마다 가운데서 제일 크다
-  const half = dur / 4;
-  for (let i = 0; i < 4; i++) {
+  // 올라갈 때 한 번, 내려올 때 한 번 — 가운데서 제일 크다
+  const half = dur / 2;
+  for (let i = 0; i < 2; i++) {
     gain.gain.linearRampToValueAtTime(0.16, t0 + half * i + half * 0.5);
     gain.gain.linearRampToValueAtTime(0.01, t0 + half * (i + 1));
   }
@@ -225,21 +222,36 @@ function playWipe(audio: AudioContext) {
   src.stop(t0 + dur);
 }
 
+/** 레버 걸쇠 "딸깍" */
+function playTick(audio: AudioContext) {
+  const t0 = audio.currentTime;
+  const osc = audio.createOscillator();
+  osc.type = "square";
+  osc.frequency.setValueAtTime(2400, t0);
+  osc.frequency.exponentialRampToValueAtTime(900, t0 + 0.02);
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.05, t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.03);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t0);
+  osc.stop(t0 + 0.04);
+}
+
 export default function SnowWiper() {
   const streetRef = useRef<HTMLCanvasElement>(null);
   const snowRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
 
-  const brushRef = useRef<number>(BRUSHES[1].r);
+  const brushRef = useRef<number>(RING_SIZES[START_RING]);
   const lastRef = useRef<Pt | null>(null);
-  const wipeStartRef = useRef<number | null>(null);
+  const modeRef = useRef<Mode>("off");
+  const motorRef = useRef<Motor>(IDLE);
   const audioRef = useRef<AudioContext | null>(null);
   /** 새 눈 그림(와이퍼가 덮는 데 쓴다)과 와이퍼 자리 — 화면 크기가 바뀔 때 다시 만든다 */
   const sceneRef = useRef<{ tex: HTMLCanvasElement; wipers: Wiper[]; w: number; h: number } | null>(null);
 
-  const [brush, setBrush] = useState<string>(BRUSHES[1].key);
-  const [drew, setDrew] = useState(false);
-  const [wiping, setWiping] = useState(false);
+  const [mode, setMode] = useState<Mode>("off");
+  const [ring, setRing] = useState(START_RING);
 
   useEffect(() => {
     const street = streetRef.current;
@@ -323,10 +335,15 @@ export default function SnowWiper() {
       const { w, h, tex, wipers } = scene;
       fctx.clearRect(0, 0, w, h);
 
-      // 와이퍼: 지나간 부채꼴만큼 새 눈으로 다시 덮는다
-      const start = wipeStartRef.current;
-      if (start !== null) {
-        const p = (now - start) / WIPE_MS;
+      // 와이퍼: 레버 단수대로 모터를 돌리고, 지나간 부채꼴만큼 새 눈으로 다시 덮는다
+      const step = stepMotor(motorRef.current, modeRef.current, now);
+      motorRef.current = step.motor;
+      const audio = audioRef.current;
+      if (step.started && audio && audio.state === "running") playWipe(audio, step.motor.ms);
+      const p = step.p;
+      if (p === null) {
+        prevAngles[0] = prevAngles[1] = null;
+      } else {
         wipers.forEach((wp, i) => {
           const a = wiperAngle(wp, p);
           const prevA = prevAngles[i] ?? wp.a0;
@@ -343,11 +360,6 @@ export default function SnowWiper() {
           prevAngles[i] = a;
         });
         wipers.forEach((wp, i) => drawWiper(fctx, wp, prevAngles[i] ?? wp.a0));
-        if (p >= 1) {
-          wipeStartRef.current = null;
-          prevAngles[0] = prevAngles[1] = null;
-          setWiping(false);
-        }
       }
 
       // 내리는 눈. 일부는 유리에 내려앉아 긁은 자리를 조금씩 메운다.
@@ -394,7 +406,6 @@ export default function SnowWiper() {
     lastRef.current = p;
     const ctx = snowRef.current?.getContext("2d");
     if (ctx) carve(ctx, p, { x: p.x + 0.1, y: p.y }, brushRef.current);
-    if (!drew) setDrew(true);
   };
 
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -416,25 +427,39 @@ export default function SnowWiper() {
     lastRef.current = null;
   };
 
-  const wipe = () => {
-    if (wipeStartRef.current !== null) return;
-    wipeStartRef.current = performance.now();
-    setWiping(true);
+  /** 소리는 사용자가 처음 손댈 때 켠다(브라우저 규칙) */
+  const audio = () => {
     try {
-      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (Ctor) {
-        audioRef.current ??= new Ctor();
-        void audioRef.current.resume();
-        playWipe(audioRef.current);
-      }
+      const Ctor =
+        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return null;
+      audioRef.current ??= new Ctor();
+      if (audioRef.current.state !== "running") void audioRef.current.resume();
+      return audioRef.current;
     } catch {
-      // 소리는 없어도 된다
+      return null;
     }
   };
 
-  const pickBrush = (key: string, r: number) => {
-    brushRef.current = r;
-    setBrush(key);
+  const onMode = (m: Mode) => {
+    modeRef.current = m;
+    setMode(m);
+    audio();
+  };
+
+  const onMist = () => {
+    motorRef.current = { ...motorRef.current, mist: true };
+    audio();
+  };
+
+  const onRing = (i: number) => {
+    brushRef.current = RING_SIZES[i];
+    setRing(i);
+  };
+
+  const onTick = () => {
+    const a = audio();
+    if (a) playTick(a);
   };
 
   const save = () => {
@@ -478,79 +503,55 @@ export default function SnowWiper() {
         style={{ boxShadow: "inset 0 0 120px 30px rgba(10,20,45,0.35)" }}
       />
 
-      <header className="pointer-events-none absolute left-0 right-0 top-0 flex items-start justify-between p-4 sm:p-6">
-        <div className="sw-font text-[#4d6390] drop-shadow-[0_1px_0_#fff]">
-          <h1 className="text-2xl leading-none sm:text-3xl">눈 위에 낙서</h1>
-          <p className="mt-1 text-sm opacity-80">쌓인 눈에 그리고, 와이퍼로 싹-</p>
-        </div>
-        <Link
-          href="/playground"
-          className="sw-font pointer-events-auto rounded-full bg-white/70 px-3 py-1.5 text-sm text-[#4d6390] shadow-sm backdrop-blur"
-        >
-          놀이터
-        </Link>
-      </header>
-
-      {!drew && (
-        <p className="sw-font sw-hint pointer-events-none absolute left-1/2 top-[42%] -translate-x-1/2 whitespace-nowrap text-center text-2xl text-[#7a8fb8] sm:text-3xl">
-          손가락으로 눈 위에 그려 보세요
-          <span className="mt-1 block text-base opacity-70">☃︎</span>
-        </p>
-      )}
+      {/* 핸들 윗부분과 그 너머 계기판 — 와이퍼 단수가 켜진다 */}
+      <div
+        className="pointer-events-none absolute left-[36%] -translate-x-1/2 rounded-full"
+        style={{
+          width: "min(70vw, 620px)",
+          aspectRatio: "1",
+          bottom: `calc(${DASH_H}px - min(70vw, 620px) + min(26vw, 170px))`,
+          border: "clamp(18px, 3vw, 28px) solid #1b1d25",
+          boxShadow:
+            "inset 0 4px 0 rgba(255,255,255,0.07), 0 3px 0 rgba(255,255,255,0.08), 0 10px 24px rgba(0,0,0,0.35)",
+        }}
+      />
+      <div
+        className="sw-font pointer-events-none absolute left-[36%] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-[#0d0f14]/90 px-3 py-2 text-[11px] tracking-wider shadow-lg sm:gap-3 sm:text-sm"
+        style={{ bottom: DASH_H + 54 }}
+      >
+        {DETENTS.map((d) => (
+          <span key={d.mode} className={d.mode === mode ? "text-[#ffcf5a]" : "text-white/25"}>
+            {d.label}
+          </span>
+        ))}
+        <span className="ml-1 inline-block rounded-full bg-[#f2f6fd]" style={{ width: 4 + ring * 3, height: 4 + ring * 3 }} />
+      </div>
 
       {/* 대시보드 */}
       <div
-        className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-2 px-3 sm:px-8"
+        className="absolute bottom-0 left-0 right-0 flex items-center px-3 sm:px-6"
         style={{
           height: DASH_H,
           background: "linear-gradient(#2a2f3d, #14161d 60%)",
-          borderTopLeftRadius: "50% 22px",
-          borderTopRightRadius: "50% 22px",
+          borderTopLeftRadius: "50% 18px",
+          borderTopRightRadius: "50% 18px",
           boxShadow: "0 -6px 18px rgba(0,0,0,0.35)",
           paddingBottom: "env(safe-area-inset-bottom)",
         }}
       >
-        <div className="flex gap-1.5">
-          {BRUSHES.map((b) => (
-            <button
-              key={b.key}
-              type="button"
-              onClick={() => pickBrush(b.key, b.r)}
-              aria-pressed={brush === b.key}
-              className={`sw-font flex h-11 min-w-11 flex-col items-center justify-center rounded-xl px-2 text-[11px] transition ${
-                brush === b.key ? "bg-[#e8f0ff] text-[#2d3d63]" : "bg-white/10 text-white/70"
-              }`}
-            >
-              <span
-                className="mb-0.5 block rounded-full bg-current"
-                style={{ width: Math.max(4, b.r * 0.7), height: Math.max(4, b.r * 0.7) }}
-              />
-              {b.label}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={wipe}
-          disabled={wiping}
-          className="sw-font sw-wiper-btn -mt-7 flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-full border-4 border-[#14161d] bg-gradient-to-b from-[#ffd76a] to-[#ffae3d] text-[#4a2d00] shadow-[0_6px_0_#b9741b,0_10px_20px_rgba(0,0,0,0.4)] transition active:translate-y-1 active:shadow-[0_2px_0_#b9741b] disabled:opacity-90 sm:h-24 sm:w-24"
-        >
-          <svg viewBox="0 0 40 24" className={`h-6 w-9 ${wiping ? "sw-swing" : ""}`} aria-hidden>
-            <path d="M4 22 A18 18 0 0 1 36 22" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="2 3" opacity=".5" />
-            <line x1="20" y1="22" x2="6" y2="8" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
-          </svg>
-          <span className="text-base leading-none sm:text-lg">와이퍼</span>
-        </button>
-
         <button
           type="button"
           onClick={save}
-          className="sw-font h-11 rounded-xl bg-white/10 px-3 text-sm text-white/80"
+          aria-label="그림 저장"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70"
         >
-          저장
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+          </svg>
         </button>
       </div>
+
+      <Stalk mode={mode} ring={ring} onMode={onMode} onMist={onMist} onRing={onRing} onTick={onTick} />
     </div>
   );
 }

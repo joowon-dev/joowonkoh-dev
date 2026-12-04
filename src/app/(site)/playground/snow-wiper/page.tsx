@@ -35,10 +35,8 @@ export default function SnowWiperPage() {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" precedence="default" />
       <style>{`
         .sw-font{font-family:Jua,"Apple SD Gothic Neo",sans-serif}
-        .sw-hint{animation:sw-bob 2.4s ease-in-out infinite}
-        @keyframes sw-bob{50%{transform:translate(-50%,-6px)}}
-        .sw-swing{transform-origin:50% 92%;animation:sw-swing .55s ease-in-out infinite alternate}
-        @keyframes sw-swing{to{transform:rotate(90deg)}}
+        .sw-nudge{animation:sw-nudge 1.1s ease-in-out .8s 2}
+        @keyframes sw-nudge{30%{transform:rotate(-6deg)}60%{transform:rotate(3deg)}}
       `}</style>
       <SnowWiper />
     </div>
