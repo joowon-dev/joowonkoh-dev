@@ -10,13 +10,15 @@ export const viewport: Viewport = {
 };
 
 // 카톡 미리보기는 트리마다 같은 문구. 정적 페이지라 ?t= 마다 바꿀 수 없다.
-const TITLE = "🎄 크리스마스 트리가 도착했어요";
-const DESCRIPTION = "눌러서 열어 보세요.";
+// 설명은 일부러 없다 — 카톡 카드에 제목만 뜨게.
+const TITLE = "내 크리스마스 트리야";
 const URL = "https://joowonkoh.com/playground/my-tree";
+const OG_IMAGE = "/og/my-tree.jpg";
 
 export const metadata: Metadata = {
   title: TITLE,
-  description: DESCRIPTION,
+  // 사이트 기본 설명이 상속되지 않게 비운다
+  description: null,
   alternates: { canonical: URL },
   // 감춘 페이지. 사이트맵 제외는 next-sitemap.config.js 에.
   robots: { index: false, follow: false },
@@ -25,8 +27,13 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     siteName: "Joowon Koh",
     title: TITLE,
-    description: DESCRIPTION,
     url: URL,
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "사람 여섯이 1·2·3 으로 쌓인 크리스마스 트리" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    images: [OG_IMAGE],
   },
 };
 
