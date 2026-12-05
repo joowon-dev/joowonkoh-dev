@@ -17,18 +17,19 @@ export const FIGURES: Figure[] = [
   { x: 0.62, y: 0.54, row: 2 },
 ];
 
-const DROP_DUR = 0.5;
+const DROP_DUR = 0.38;
 /** 떨어지기 시작하는 높이(무대 높이 비율만큼 위에서) */
 const DROP_FROM = 0.28;
 
+// 사람은 0.17초 간격으로 우다다다 떨어진다.
 export const TIMING = {
-  drop: [0.5, 1.1, 1.6, 2.2, 2.65, 3.1],
-  star: 4.0,
-  garland: [4.5, 5.9] as [number, number],
-  snow: 4.6,
-  stickers: 6.0,
-  message: 7.0,
-  end: 8.0,
+  drop: [0.35, 0.52, 0.69, 0.86, 1.03, 1.2],
+  star: 1.9,
+  garland: [2.3, 3.5] as [number, number],
+  snow: 2.4,
+  stickers: 3.6,
+  message: 4.4,
+  end: 5.2,
 };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
