@@ -185,8 +185,8 @@ const easeBack = (p: number) => {
 };
 
 /**
- * 트리를 대각선으로 감싸며 늘어지는 구슬 줄. (x0,y0)→(x1,y1), p 는 0..1(왼쪽부터 그려진 만큼).
- * 굵은 잎 줄은 사람 목에 걸린 목줄처럼 보여서, 가는 금 구슬 + 작은 전구로 바꿨다.
+ * 트리를 대각선으로 감싸며 늘어지는 초록 구슬 줄 + 작은 전구. (x0,y0)→(x1,y1), p 는 0..1(왼쪽부터 그려진 만큼).
+ * 사람(사진) 앞을 지나가게 그린다.
  */
 function swag(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, p: number, t: number) {
   if (p <= 0) return;
@@ -210,9 +210,13 @@ function swag(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y
       g.fill();
       g.restore();
     } else {
-      g.fillStyle = i % 2 ? "#f6d27a" : "#e2b04a";
+      g.fillStyle = i % 2 ? "#2f8f4e" : "#1f6b3a";
       g.beginPath();
-      g.arc(x, y, 2.6, 0, Math.PI * 2);
+      g.arc(x, y, 4.2, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(190,255,200,0.35)";
+      g.beginPath();
+      g.arc(x - 1.2, y - 1.4, 1.5, 0, Math.PI * 2);
       g.fill();
     }
   }
@@ -279,18 +283,12 @@ export function drawStage(
   const settled = t > TIMING.drop[TIMING.drop.length - 1] + 0.6;
   // 옆으로 넓은 그림(둘이 찍은 사진, 팔 벌린 사진)은 폭을 막아 서로 덮거나 무대 밖으로 안 나가게.
   const { w: fw, h: fh } = img ? fitFigure(img.width, img.height, FIG_H, STAGE_W * 0.3) : { w: FIG_H * 0.45, h: FIG_H };
-  // 구슬 줄 — 트리 모양을 대각선으로 감되 사람 뒤에 그려 사이사이로만 보이게(앞에 그리면 목줄처럼 보인다)
+  // 초록 줄 — 트리 모양을 대각선으로 감으며 사람(사진) 앞을 지나간다. 그리기는 사람 다음에.
   const row3 = FIGURES.filter((f) => f.row === 2).map((f) => f.x * STAGE_W);
   const apexY = FIGURES[0].y * STAGE_H - FIG_H * 0.35;
   const baseY = FIGURES[3].y * STAGE_H + FIG_H * 0.38;
   const half = (Math.max(...row3) - Math.min(...row3)) / 2 + fw * 0.45;
   const edge = (f: number, side: -1 | 1) => [STAGE_W / 2 + side * half * f, apexY + (baseY - apexY) * f] as const;
-  [0.3, 0.58, 0.86].forEach((f, k) => {
-    const p = Math.min(1, Math.max(0, s.garland * 3 - k));
-    const [lx, ly] = edge(f - 0.06, -1);
-    const [rx, ry] = edge(Math.min(1, f + 0.1), 1);
-    swag(g, lx, ly, rx, ry, p, t);
-  });
   s.figures.forEach((f, i) => {
     if (f.alpha <= 0) return;
     const cx = f.x * STAGE_W;
@@ -315,6 +313,13 @@ export function drawStage(
       g.fill();
     }
     g.restore();
+  });
+
+  [0.3, 0.58, 0.86].forEach((f, k) => {
+    const p = Math.min(1, Math.max(0, s.garland * 3 - k));
+    const [lx, ly] = edge(f - 0.06, -1);
+    const [rx, ry] = edge(Math.min(1, f + 0.1), 1);
+    swag(g, lx, ly, rx, ry, p, t);
   });
 
   // 오너먼트는 사람 사이 빈자리에만(얼굴·몸을 가리지 않게)
