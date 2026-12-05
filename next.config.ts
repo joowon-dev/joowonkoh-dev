@@ -63,6 +63,10 @@ const MOVED: { source: string; destination: string }[] = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // 홈 폴더(~/yarn.lock)를 루트로 잡아 사진·라이트룸까지 지켜보다 개발 서버 메모리가 터졌다. 이 저장소만 보게 박아 둔다.
+  turbopack: {
+    root: process.cwd(),
+  },
   images: {
     unoptimized: true,
   },
