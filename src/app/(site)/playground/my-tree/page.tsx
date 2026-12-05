@@ -27,7 +27,6 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     siteName: "Joowon Koh",
     title: TITLE,
-    description: null,
     url: URL,
     images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "사람 여섯이 1·2·3 으로 쌓인 크리스마스 트리" }],
   },
