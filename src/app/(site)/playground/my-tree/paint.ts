@@ -8,7 +8,7 @@ import { FIGURES, TIMING, sceneAt } from "./scene";
 
 export const STAGE_W = 540;
 export const STAGE_H = 960;
-const FIG_H = 0.25 * STAGE_H;
+const FIG_H = 0.27 * STAGE_H;
 
 const FONT = `Gaegu, "Apple SD Gothic Neo", sans-serif`;
 
@@ -282,13 +282,44 @@ export function drawStage(
   // 사람들 — 위 줄부터 그려서 아래 줄이 앞에 온다. 다 쌓인 뒤엔 살랑살랑.
   const settled = t > TIMING.drop[TIMING.drop.length - 1] + 0.6;
   // 옆으로 넓은 그림(둘이 찍은 사진, 팔 벌린 사진)은 폭을 막아 서로 덮거나 무대 밖으로 안 나가게.
-  const { w: fw, h: fh } = img ? fitFigure(img.width, img.height, FIG_H, STAGE_W * 0.3) : { w: FIG_H * 0.45, h: FIG_H };
+  const { w: fw, h: fh } = img ? fitFigure(img.width, img.height, FIG_H, STAGE_W * 0.28) : { w: FIG_H * 0.45, h: FIG_H };
   // 초록 줄 — 트리 모양을 대각선으로 감으며 사람(사진) 앞을 지나간다. 그리기는 사람 다음에.
   const row3 = FIGURES.filter((f) => f.row === 2).map((f) => f.x * STAGE_W);
   const apexY = FIGURES[0].y * STAGE_H - FIG_H * 0.35;
   const baseY = FIGURES[3].y * STAGE_H + FIG_H * 0.38;
   const half = (Math.max(...row3) - Math.min(...row3)) / 2 + fw * 0.45;
   const edge = (f: number, side: -1 | 1) => [STAGE_W / 2 + side * half * f, apexY + (baseY - apexY) * f] as const;
+
+  // 사람 뒤 초록 트리 — 첫 사람이 떨어질 때 같이 나타난다. 사이사이가 비어 보이지 않게.
+  const treeA = s.figures[0].alpha;
+  if (treeA > 0) {
+    g.save();
+    g.globalAlpha = treeA;
+    g.shadowColor = "rgba(0,0,0,0.35)";
+    g.shadowBlur = 18;
+    const top = apexY - FIG_H * 0.12;
+    const bottom = baseY + FIG_H * 0.08;
+    const wide = half + fw * 0.15;
+    const tiers = 3;
+    for (let k = 0; k < tiers; k++) {
+      const y0 = top + ((bottom - top) * k) / tiers * 0.85;
+      const y1 = top + ((bottom - top) * (k + 1)) / tiers;
+      const w1 = wide * ((k + 1) / tiers) * 1.05;
+      g.fillStyle = ["#1f6b3a", "#1a5e33", "#16522c"][k];
+      g.beginPath();
+      g.moveTo(STAGE_W / 2, y0);
+      g.quadraticCurveTo(STAGE_W / 2 + w1 * 0.55, y1 - (y1 - y0) * 0.35, STAGE_W / 2 + w1, y1);
+      g.quadraticCurveTo(STAGE_W / 2, y1 + 14, STAGE_W / 2 - w1, y1);
+      g.quadraticCurveTo(STAGE_W / 2 - w1 * 0.55, y1 - (y1 - y0) * 0.35, STAGE_W / 2, y0);
+      g.fill();
+    }
+    // 줄기
+    g.shadowBlur = 0;
+    g.fillStyle = "#6b4226";
+    g.fillRect(STAGE_W / 2 - 22, bottom + 4, 44, 34);
+    g.restore();
+  }
+
   s.figures.forEach((f, i) => {
     if (f.alpha <= 0) return;
     const cx = f.x * STAGE_W;
@@ -322,18 +353,18 @@ export function drawStage(
     swag(g, lx, ly, rx, ry, p, t);
   });
 
-  // 오너먼트는 사람 사이 빈자리에만(얼굴·몸을 가리지 않게)
-  const BAUBLES: [number, number, string][] = [
-    [0.5, 0.44, "#d7262f"],
-    [0.375, 0.61, "#e2b04a"],
-    [0.625, 0.61, "#3a7bd5"],
-    [0.19, 0.43, "#e2b04a"],
-    [0.81, 0.43, "#d7262f"],
-    [0.09, 0.66, "#3a7bd5"],
-    [0.91, 0.66, "#e2b04a"],
+  // 오너먼트는 트리 가장자리에 매달려 얼굴·몸을 가리지 않는다
+  const BAUBLES: [number, -1 | 1, string][] = [
+    [0.46, -1, "#d7262f"],
+    [0.48, 1, "#e2b04a"],
+    [0.8, -1, "#3a7bd5"],
+    [0.84, 1, "#d7262f"],
+    [1.0, -1, "#e2b04a"],
+    [1.0, 1, "#3a7bd5"],
   ];
-  BAUBLES.forEach(([x, y, c], i) => {
-    bauble(g, x * STAGE_W, y * STAGE_H, 11, c, Math.min(1, Math.max(0, s.garland * 1.6 - i * 0.08)));
+  BAUBLES.forEach(([f, side, c], i) => {
+    const [x, y] = edge(f, side);
+    bauble(g, x + side * 6, y + 10, 11, c, Math.min(1, Math.max(0, s.garland * 1.6 - i * 0.08)));
   });
 
   // 별
