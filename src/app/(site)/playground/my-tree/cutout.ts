@@ -1,6 +1,6 @@
 import type { ImageSegmenter } from "@mediapipe/tasks-vision";
 
-import { maskBounds } from "./mask";
+import { maskBounds, refineAlpha } from "./mask";
 
 /**
  * 사진에서 사람만 오려 낸다 — 전부 이 기기 안에서. 원본 사진은 어디에도 안 올라간다.
@@ -85,28 +85,25 @@ function maskAt(mask: Float32Array, mw: number, mh: number, w: number, h: number
 
 export async function cutoutPerson(file: File): Promise<Blob> {
   const src = await loadScaled(file).catch(() => fail("decode"));
-  const seg = await getSegmenter().catch(() => fail("model"));
+  const segmenter = await getSegmenter().catch(() => fail("model"));
 
   const { width: w, height: h } = src;
-  const result = seg.segment(src);
+  const result = segmenter.segment(src);
   const m = result.confidenceMasks?.[0];
   if (!m) {
     result.close();
     fail("model");
   }
-  const mask = maskAt(m.getAsFloat32Array(), m.width, m.height, w, h);
+  const seg = maskAt(m.getAsFloat32Array(), m.width, m.height, w, h);
   result.close();
 
-  const box = maskBounds(mask, w, h);
-  if (!box) fail("no-person");
-
-  // 마스크를 알파로. 0.3~0.7 사이를 부드럽게 이어 가장자리 계단을 줄인다.
+  // 모델 마스크를 그림 색으로 다듬는다 — 배경이 한 색인 캐릭터 그림은 바깥부터 메워 지우고, 떨어진 얼룩은 버린다.
   const sctx = src.getContext("2d")!;
   const data = sctx.getImageData(0, 0, w, h);
-  for (let i = 0; i < w * h; i++) {
-    const a = Math.min(1, Math.max(0, (mask[i] - 0.3) / 0.4));
-    data.data[i * 4 + 3] = Math.round(a * a * (3 - 2 * a) * 255);
-  }
+  const alpha = refineAlpha(seg, data.data, w, h);
+  const box = maskBounds(alpha, w, h);
+  if (!box) fail("no-person");
+  for (let i = 0; i < w * h; i++) data.data[i * 4 + 3] = Math.round(alpha[i] * 255);
   sctx.putImageData(data, 0, 0);
 
   // 높이 OUT_MAX_H 에 맞춰 자르고 줄인다. 테두리 자리만큼 둘레를 남긴다.
