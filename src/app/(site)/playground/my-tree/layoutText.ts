@@ -34,3 +34,46 @@ export function wrapLines(text: string, measure: (s: string) => number, maxW: nu
   kept[maxLines - 1] = last + "…";
   return kept;
 }
+
+export type TreeLayout = {
+  /** 사람 그림 하나의 크기(무대 px) */
+  fw: number;
+  fh: number;
+  /** 사람마다 그림 가운데(무대 px). 위에서부터 1·2·3 */
+  pos: { x: number; y: number }[];
+};
+
+/**
+ * 그림 비율에 따라 트리를 짠다. 아래 줄은 윗줄 그림 높이의 ROW 만큼 내린다(사람 사진은 머리가 윗줄 가슴께에).
+ * 같은 줄 이웃 간격은 그림 폭에 비례 — 세로로 긴 사람 사진(얼굴이 가운데 좁게)은 어깨끼리 겹치게 빼곡히,
+ * 동글동글 넓은 그림(캐릭터·얼굴 클로즈업)은 얼굴이 넓어서 가장자리만 겹치게 벌린다.
+ */
+export function treeLayout(
+  imgW: number,
+  imgH: number,
+  stageW: number,
+  stageH: number,
+  maxH = 0.27 * stageH,
+): TreeLayout {
+  // 0(세로로 긴 사람) → 1(동글동글 넓은 그림)
+  const round = Math.min(1, Math.max(0, (imgW / imgH - 0.5) / 0.4));
+  const NEIGHBOR = 0.55 + 0.3 * round;
+  // 넓은 그림은 얼굴이 가운데 크게 있어서 아랫줄 머리가 얼굴을 덮지 않게 더 내린다.
+  const ROW = 0.42 + 0.22 * round;
+  // 맨 아랫줄(폭 2·NEIGHBOR+1 배)이 무대 폭 92% 안에 들어가게 폭을 막는다.
+  const maxW = (stageW * 0.92) / (2 * NEIGHBOR + 1);
+  const { w: fw, h: fh } = fitFigure(imgW, imgH, maxH, maxW);
+  const dx = Math.max(stageW * 0.12, fw * NEIGHBOR);
+  const dy = fh * ROW;
+  const cx = stageW / 2;
+  const midY = 0.43 * stageH;
+  const pos = [
+    { x: cx, y: midY - dy },
+    { x: cx - dx / 2, y: midY },
+    { x: cx + dx / 2, y: midY },
+    { x: cx - dx, y: midY + dy },
+    { x: cx, y: midY + dy },
+    { x: cx + dx, y: midY + dy },
+  ];
+  return { fw, fh, pos };
+}

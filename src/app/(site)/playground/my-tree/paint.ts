@@ -1,4 +1,4 @@
-import { fitFigure, wrapLines } from "./layoutText";
+import { treeLayout, wrapLines } from "./layoutText";
 import { FIGURES, TIMING, sceneAt } from "./scene";
 
 /**
@@ -281,13 +281,12 @@ export function drawStage(
 
   // 사람들 — 위 줄부터 그려서 아래 줄이 앞에 온다. 다 쌓인 뒤엔 살랑살랑.
   const settled = t > TIMING.drop[TIMING.drop.length - 1] + 0.6;
-  // 옆으로 넓은 그림(둘이 찍은 사진, 팔 벌린 사진)은 폭을 막아 서로 덮거나 무대 밖으로 안 나가게.
-  const { w: fw, h: fh } = img ? fitFigure(img.width, img.height, FIG_H, STAGE_W * 0.28) : { w: FIG_H * 0.45, h: FIG_H };
+  // 그림 비율대로 자리를 잡는다 — 넓은 그림(캐릭터, 둘이 찍은 사진)은 작아지고 옆으로 벌어져 서로 덮지 않게.
+  const { fw, fh, pos } = img ? treeLayout(img.width, img.height, STAGE_W, STAGE_H, FIG_H) : treeLayout(45, 100, STAGE_W, STAGE_H, FIG_H);
   // 초록 줄 — 트리 모양을 대각선으로 감으며 사람(사진) 앞을 지나간다. 그리기는 사람 다음에.
-  const row3 = FIGURES.filter((f) => f.row === 2).map((f) => f.x * STAGE_W);
-  const apexY = FIGURES[0].y * STAGE_H - FIG_H * 0.35;
-  const baseY = FIGURES[3].y * STAGE_H + FIG_H * 0.38;
-  const half = (Math.max(...row3) - Math.min(...row3)) / 2 + fw * 0.45;
+  const apexY = pos[0].y - fh * 0.35;
+  const baseY = pos[3].y + fh * 0.38;
+  const half = (pos[5].x - pos[3].x) / 2 + fw * 0.45;
   const edge = (f: number, side: -1 | 1) => [STAGE_W / 2 + side * half * f, apexY + (baseY - apexY) * f] as const;
 
   // 사람 뒤 초록 트리 — 첫 사람이 떨어질 때 같이 나타난다. 사이사이가 비어 보이지 않게.
@@ -297,8 +296,8 @@ export function drawStage(
     g.globalAlpha = treeA;
     g.shadowColor = "rgba(0,0,0,0.35)";
     g.shadowBlur = 18;
-    const top = apexY - FIG_H * 0.12;
-    const bottom = baseY + FIG_H * 0.08;
+    const top = apexY - fh * 0.12;
+    const bottom = baseY + fh * 0.08;
     const wide = half + fw * 0.15;
     const tiers = 3;
     for (let k = 0; k < tiers; k++) {
@@ -322,11 +321,12 @@ export function drawStage(
 
   s.figures.forEach((f, i) => {
     if (f.alpha <= 0) return;
-    const cx = f.x * STAGE_W;
-    const cy = f.y * STAGE_H;
+    // sceneAt 은 떨어지는 높이만 준다(제자리 FIGURES 에서 얼마나 위인지). 제자리는 treeLayout.
+    const cx = pos[i].x;
+    const cy = pos[i].y + (f.y - FIGURES[i].y) * STAGE_H;
     g.save();
     g.globalAlpha = f.alpha;
-    g.translate(cx, cy + FIG_H / 2);
+    g.translate(cx, cy + fh / 2);
     if (settled) g.rotate(Math.sin(t * 2.2 + i * 0.9) * 0.035);
     g.scale(1 + (1 - f.scale) * 0.6, f.scale);
     if (img) {
@@ -338,9 +338,9 @@ export function drawStage(
       // 사진 고르기 전 자리표시 — 사람 실루엣
       g.fillStyle = "rgba(255,255,255,0.25)";
       g.beginPath();
-      g.arc(0, -FIG_H * 0.82, FIG_H * 0.09, 0, Math.PI * 2);
+      g.arc(0, -fh * 0.82, fh * 0.09, 0, Math.PI * 2);
       g.fill();
-      roundRect(g, -fw * 0.32, -FIG_H * 0.7, fw * 0.64, FIG_H * 0.7, 12);
+      roundRect(g, -fw * 0.32, -fh * 0.7, fw * 0.64, fh * 0.7, 12);
       g.fill();
     }
     g.restore();
@@ -369,7 +369,7 @@ export function drawStage(
 
   // 별
   if (s.star > 0) {
-    const top = FIGURES[0].y * STAGE_H - FIG_H / 2;
+    const top = pos[0].y - fh / 2;
     const k = easeBack(s.star);
     star(g, STAGE_W / 2, top - 30, 30 * k, 0.5 + 0.5 * Math.sin(t * 3));
   }

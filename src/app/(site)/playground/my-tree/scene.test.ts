@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fitFigure, wrapLines } from "./layoutText";
+import { fitFigure, treeLayout, wrapLines } from "./layoutText";
 import { FIGURES, TIMING, sceneAt } from "./scene";
 
 describe("FIGURES", () => {
@@ -85,3 +85,32 @@ describe("wrapLines", () => {
     expect(measure(lines[2])).toBeLessThanOrEqual(40);
   });
 });
+
+describe("treeLayout", () => {
+  const W = 540;
+  const H = 960;
+  const overlap = (l: ReturnType<typeof treeLayout>) => 1 - (l.pos[2].x - l.pos[1].x) / l.fw;
+
+  it("세로로 긴 사람 사진은 빼곡하게(어깨가 겹친다)", () => {
+    const l = treeLayout(45, 100, W, H);
+    expect(l.fh).toBeCloseTo(0.27 * H);
+    expect(overlap(l)).toBeGreaterThan(0.35);
+  });
+
+  it("동글동글 넓은 그림은 가장자리만 겹치고, 맨 아랫줄이 무대 안에 들어온다", () => {
+    for (const [w, h] of [[100, 100], [140, 100], [300, 100]]) {
+      const l = treeLayout(w, h, W, H);
+      expect(overlap(l)).toBeLessThan(0.2);
+      expect(l.pos[3].x - l.fw / 2).toBeGreaterThanOrEqual(0);
+      expect(l.pos[5].x + l.fw / 2).toBeLessThanOrEqual(W);
+    }
+  });
+
+  it("위에서부터 1·2·3, 아랫줄일수록 아래", () => {
+    const l = treeLayout(100, 100, W, H);
+    expect(l.pos[0].y).toBeLessThan(l.pos[1].y);
+    expect(l.pos[1].y).toBe(l.pos[2].y);
+    expect(l.pos[2].y).toBeLessThan(l.pos[4].y);
+  });
+});
+
