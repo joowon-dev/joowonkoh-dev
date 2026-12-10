@@ -20,6 +20,16 @@ describe("질문", () => {
   });
 });
 
+describe("보기 자리", () => {
+  it("같은 자리만 골라서는 99순채가 나오지 않는다", () => {
+    for (let pos = 0; pos < 4; pos++) {
+      const picks = QUESTIONS.map((q) => Math.min(pos, q.choices.length - 1));
+      expect(resultFor(picks).key).not.toBe("99");
+      expect(resultFor(picks).key).not.toBe("30");
+    }
+  });
+});
+
 describe("결과 칸", () => {
   it("10칸, 오름차순 키", () => {
     expect(RESULTS.map((r) => r.key)).toEqual(["0", "0-5", "1", "2", "3", "5", "7", "10", "30", "99"]);

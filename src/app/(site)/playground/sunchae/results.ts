@@ -45,7 +45,7 @@ export const RESULTS: Result[] = [
   {
     key: "2",
     label: "2",
-    title: "원조. 여기서부터 전설 시작",
+    title: "여기서부터 전설 시작",
     lines: ["주문이 밀려도 표정이 안 밀려요.", "손님 얼굴만 보고도 「늘 드시던 걸로요?」가 나와요.", "영상 속 그분과 같은 칸에 섰어요. 영광인 줄 아세요."],
     buddy: "7",
     mood: "proud",

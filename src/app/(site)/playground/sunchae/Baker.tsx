@@ -1,9 +1,9 @@
 import { useId } from "react";
 
-import { BAKER_VIEWBOX, bakerInner } from "./baker";
+import { BAKER_VIEWBOX, bakerInner } from "./bakerSvg";
 import type { Mood } from "./results";
 
-/** 하찮은 토스트 알바생. 그림은 baker.ts 의 SVG 문자열 그대로(정적 문자열이라 안전). */
+/** 하찮은 토스트 알바생. 그림은 bakerSvg.ts 의 SVG 문자열 그대로(정적 문자열이라 안전). */
 export default function Baker({ mood, size = 160, className }: { mood: Mood; size?: number; className?: string }) {
   const id = `bk${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
