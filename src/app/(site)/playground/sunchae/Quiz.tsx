@@ -9,6 +9,7 @@ import { pairLine } from "./pair";
 import { QUESTIONS } from "./questions";
 import { findResult, type Result } from "./results";
 import { resultFor } from "./score";
+import { shareOrCopy } from "./share";
 
 const SITE = "https://joowonkoh.com/playground/sunchae";
 
@@ -98,19 +99,17 @@ export default function Quiz() {
     const share = async () => {
       const url = shareUrl(me);
       const text = `나는 ${me.label}순채! 「${me.title}」 너는 몇 순채?`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "나는 몇 순채?", text, url });
-          return;
-        } catch {
-          // 공유 시트를 닫았거나 막혔다 — 아래 복사로 넘어간다.
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
+      const how = await shareOrCopy(
+        { title: "나는 몇 순채?", text, url },
+        {
+          share: navigator.share ? (d) => navigator.share(d) : undefined,
+          writeText: (s) => navigator.clipboard.writeText(s),
+        },
+      );
+      if (how === "copied") {
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
-      } catch {
+      } else if (how === "manual") {
         window.prompt("이 링크를 복사해 주세요", url);
       }
     };
