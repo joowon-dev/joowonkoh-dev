@@ -1,0 +1,101 @@
+/* 나는 몇 순채? 페이지 전용(이름에 sc- 를 붙였다). */
+
+.sc-page {
+  color: #2a1e12;
+  background:
+    radial-gradient(60% 30% at 10% 0%, #fff3cf, transparent 70%),
+    radial-gradient(50% 30% at 95% 10%, #ffe1c2, transparent 70%),
+    #fff8ea;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+}
+
+.sc-display {
+  font-family: "Jua", "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* 손으로 그은 듯한 까만 테두리 버튼. 그림자 없음. */
+.sc-btn {
+  display: block;
+  width: 100%;
+  border: 2.5px solid #2a1e12;
+  border-radius: 18px;
+  background: #fff;
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transition: transform 0.08s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sc-btn:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  .sc-btn:hover {
+    background: #fff1cc;
+  }
+}
+
+.sc-primary {
+  border: 2.5px solid #2a1e12;
+  border-radius: 999px;
+  background: #e8572f;
+  color: #fff;
+  padding: 14px 22px;
+  font-size: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+.sc-primary:active {
+  transform: scale(0.97);
+}
+.sc-ghost {
+  border: 2.5px solid #2a1e12;
+  border-radius: 999px;
+  background: #fff;
+  padding: 12px 20px;
+  font-size: 16px;
+}
+
+.sc-card {
+  border: 2.5px solid #2a1e12;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.sc-badge {
+  display: inline-block;
+  border: 2px solid #2a1e12;
+  border-radius: 999px;
+  background: #ffd75e;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+
+.sc-pop {
+  animation: sc-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes sc-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+.sc-in {
+  animation: sc-in 0.25s ease-out both;
+}
+@keyframes sc-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-pop,
+  .sc-in {
+    animation: none;
+  }
+}
