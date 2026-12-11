@@ -34,6 +34,11 @@
 .sc-btn:active {
   transform: scale(0.98);
 }
+/* 이전 질문으로 돌아왔을 때 전에 고른 보기 */
+.sc-btn[aria-pressed="true"] {
+  background: #fff1cc;
+  border-width: 3.5px;
+}
 @media (hover: hover) {
   .sc-btn:hover {
     background: #fff1cc;

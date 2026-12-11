@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Baker from "./Baker";
+import { nextQ, pick, viewFor } from "./flow";
 import { pairLine } from "./pair";
 import { QUESTIONS } from "./questions";
 import { findResult, type Result } from "./results";
@@ -18,7 +19,7 @@ export const shareUrl = (r: Result) => `${SITE}/r/${r.key}`;
 
 function Big({ r, small = false }: { r: Result; small?: boolean }) {
   return (
-    <p className={`sc-display leading-none ${small ? "text-[44px]" : "text-[88px]"}`}>
+    <p className={`sc-display leading-none whitespace-nowrap ${small ? "text-[38px]" : "text-[88px]"}`}>
       {r.label}
       <span className={small ? "text-[20px]" : "text-[34px]"}> 순채</span>
     </p>
@@ -59,43 +60,73 @@ export function FriendResult({ friend }: { friend: Result }) {
   );
 }
 
+/** 시작 화면. JS 가 돌기 전(Suspense fallback)에도 이것이 먼저 보인다. */
+export function Intro({ friend = null, onStart }: { friend?: Result | null; onStart?: () => void }) {
+  return (
+    <div className="sc-in space-y-5 text-center">
+      <div className="flex justify-center">
+        <Baker mood="proud" size={170} />
+      </div>
+      {friend ? (
+        <p className="sc-display text-[22px] break-keep">
+          친구는 <b className="text-[#e8572f]">{friend.label}순채</b>였어요. 넌 몇 순채?
+        </p>
+      ) : (
+        <p className="text-[15.5px] leading-relaxed break-keep opacity-80">
+          토스트 가게에서 일을 너무 잘해서 영상으로 유명해진 이순채 님.
+          <br />
+          그 이름의 「이」를 숫자 <b>2</b>로 읽으면… <b>2순채</b>!
+          <br />
+          숫자가 클수록 알바 장인이에요. 나는 몇 순채일까?
+        </p>
+      )}
+      <button type="button" className="sc-primary sc-display w-full" onClick={onStart}>
+        테스트 시작
+      </button>
+      <p className="text-[13px] opacity-55">질문 {QUESTIONS.length}개 · 1분이면 끝나요</p>
+    </div>
+  );
+}
+
 export default function Quiz() {
-  const friend = findResult(useSearchParams().get("from"));
-  const [answers, setAnswers] = useState<number[] | null>(null); // null = 시작 전
+  const params = useSearchParams();
+  const friend = findResult(params.get("from"));
+  const [picks, setPicks] = useState<number[]>([]);
   const [copied, setCopied] = useState(false);
 
-  const step = answers?.length ?? 0;
-  const done = answers !== null && step === QUESTIONS.length;
+  // 「복사했어요」를 잠깐 띄웠다 거둔다. 화면을 떠나면 타이머도 치운다.
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(t);
+  }, [copied]);
 
-  if (answers === null) {
+  /** ?q= 만 바꿔 history 에 쌓는다(from 은 그대로). */
+  const go = (q: string | null) => {
+    const next = new URLSearchParams(params.toString());
+    if (q === null) next.delete("q");
+    else next.set("q", q);
+    const qs = next.toString();
+    window.history.pushState(null, "", qs ? `?${qs}` : window.location.pathname);
+    window.scrollTo({ top: 0 });
+  };
+
+  const view = viewFor(params.get("q"), picks.length);
+
+  if (view.kind === "intro") {
     return (
-      <div className="sc-in space-y-5 text-center">
-        <div className="flex justify-center">
-          <Baker mood="proud" size={170} />
-        </div>
-        {friend ? (
-          <p className="sc-display text-[22px] break-keep">
-            친구는 <b className="text-[#e8572f]">{friend.label}순채</b>였어요. 넌 몇 순채?
-          </p>
-        ) : (
-          <p className="text-[15.5px] leading-relaxed break-keep opacity-80">
-            토스트 가게에서 일을 너무 잘해서 영상으로 유명해진 이순채 님.
-            <br />
-            그 이름의 「이」를 숫자 <b>2</b>로 읽으면… <b>2순채</b>!
-            <br />
-            숫자가 클수록 알바 장인이에요. 나는 몇 순채일까?
-          </p>
-        )}
-        <button type="button" className="sc-primary sc-display w-full" onClick={() => setAnswers([])}>
-          테스트 시작
-        </button>
-        <p className="text-[13px] opacity-55">질문 {QUESTIONS.length}개 · 1분이면 끝나요</p>
-      </div>
+      <Intro
+        friend={friend}
+        onStart={() => {
+          setPicks([]);
+          go("1");
+        }}
+      />
     );
   }
 
-  if (done) {
-    const me = resultFor(answers);
+  if (view.kind === "done") {
+    const me = resultFor(picks.slice(0, QUESTIONS.length));
     const share = async () => {
       const url = shareUrl(me);
       const text = `나는 ${me.label}순채! 「${me.title}」 너는 몇 순채?`;
@@ -106,10 +137,8 @@ export default function Quiz() {
           writeText: (s) => navigator.clipboard.writeText(s),
         },
       );
-      if (how === "copied") {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-      } else if (how === "manual") {
+      if (how === "copied") setCopied(true);
+      else if (how === "manual") {
         window.prompt("이 링크를 복사해 주세요", url);
       }
     };
@@ -117,7 +146,7 @@ export default function Quiz() {
       <div className="space-y-5">
         {friend && (
           <div className="sc-card sc-in px-5 py-5 text-center">
-            <div className="flex items-end justify-center gap-6">
+            <div className="flex items-end justify-center gap-3 sm:gap-6">
               <div>
                 <p className="text-[13px] opacity-60">친구</p>
                 <Big r={friend} small />
@@ -139,8 +168,8 @@ export default function Quiz() {
           type="button"
           className="sc-ghost sc-display w-full"
           onClick={() => {
-            setAnswers(null);
-            window.scrollTo({ top: 0 });
+            setPicks([]);
+            go(null);
           }}
         >
           다시 하기
@@ -149,6 +178,7 @@ export default function Quiz() {
     );
   }
 
+  const { step } = view;
   const q = QUESTIONS[step];
   return (
     <div key={step} className="sc-in space-y-4">
@@ -163,13 +193,22 @@ export default function Quiz() {
       <p className="sc-display pt-2 text-[24px] leading-snug break-keep">{q.text}</p>
       <div className="space-y-2.5">
         {q.choices.map((c, i) => (
-          <button key={c.text} type="button" className="sc-btn" onClick={() => setAnswers([...answers, i])}>
+          <button
+            key={c.text}
+            type="button"
+            aria-pressed={picks[step] === i}
+            className="sc-btn"
+            onClick={() => {
+              setPicks(pick(picks, step, i));
+              go(nextQ(step));
+            }}
+          >
             {c.text}
           </button>
         ))}
       </div>
       {step > 0 && (
-        <button type="button" className="text-[14px] underline opacity-60" onClick={() => setAnswers(answers.slice(0, -1))}>
+        <button type="button" className="text-[14px] underline opacity-60" onClick={() => window.history.back()}>
           ← 이전 질문
         </button>
       )}
