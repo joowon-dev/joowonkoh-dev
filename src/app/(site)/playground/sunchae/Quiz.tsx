@@ -75,8 +75,6 @@ export function Intro({ friend = null, onStart }: { friend?: Result | null; onSt
         <p className="text-[15.5px] leading-relaxed break-keep opacity-80">
           토스트 가게에서 일을 너무 잘해서 영상으로 유명해진 이순채 님.
           <br />
-          그 이름의 「이」를 숫자 <b>2</b>로 읽으면… <b>2순채</b>!
-          <br />
           숫자가 클수록 알바 장인이에요. 나는 몇 순채일까?
         </p>
       )}
