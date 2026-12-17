@@ -58,6 +58,9 @@ export function MakeForm() {
       <button type="submit" className="eg-cta">
         계란 세기
       </button>
+      <div className="eg-demo" aria-hidden>
+        <Tray age={29.62} picked={null} onPick={() => {}} />
+      </div>
     </form>
   );
 }
@@ -84,12 +87,12 @@ function Result({ t }: { t: Target }) {
 
 /** 퍼센트 밑 한 줄 — 짧게 긁는다. */
 function jab(age: number): string {
-  if (age >= TRAY * 2) return "두 판째도 넘쳤습니다";
-  if (age >= TRAY) return `판에 다 못 담아서 ${(age - TRAY).toFixed(1)}알은 밖에 둠`;
+  if (age >= TRAY * 2) return "두 판째도 자리 없음";
+  if (age >= TRAY) return "자리 없어서 밖에 나와 있음";
   const left = TRAY - age;
-  if (left <= 1) return "마지막 한 알 들어가는 중";
-  if (left <= 3) return `${Math.ceil(left)}알 남음. 곧 뚜껑 닫습니다`;
-  if (age >= 15) return "반판은 진작 넘음";
+  if (left <= 1) return "한 알 남았다";
+  if (left <= 3) return `${Math.ceil(left)}알 남았다`;
+  if (age >= 15) return "반판은 넘었다";
   return "아직 메추리알";
 }
 
@@ -118,13 +121,12 @@ function Counted({ t, now }: { t: Target; now: number }) {
     <div className="eg-result">
       <p className="eg-who eg-in">
         {t.from && <span className="eg-from">{t.from} → </span>}
-        <b>{t.name}</b>의 계란 한판
+        {t.name}의 계란 한판
       </p>
 
       <p className={`eg-pct ${over ? "eg-over" : ""}`} aria-label={`${pct.toFixed(2)}% 완성`}>
-        <span>{whole}</span>
-        <span className="eg-dec">.{dec}</span>
-        <span className="eg-unit">%</span>
+        {whole}
+        <small>.{dec}</small>%
       </p>
       <p className="eg-jab">{picked ? `${picked}번째 계란 — ${eggLine(picked)}` : jab(age)}</p>
 

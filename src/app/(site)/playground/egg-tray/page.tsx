@@ -12,7 +12,7 @@ export default function EggTrayPage() {
   return (
     <div className="eg-page">
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" precedence="default" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" precedence="default" />
       <nav className="eg-nav">
         <Link href="/playground">← 놀이터</Link>
       </nav>
