@@ -68,6 +68,7 @@ module.exports = {
     "/playground/my-tree",
     "/playground/sunchae",
     "/playground/sunchae/*",
+    "/playground/egg-tray",
   ],
   robotsTxtOptions: {
     policies: [{ userAgent: "*", allow: "/", disallow: ["/admin"] }],
