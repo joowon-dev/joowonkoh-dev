@@ -27,22 +27,22 @@ for (let i = 0; i < 30; i++) {
   cells += `<g transform="translate(${cx} ${cy})"><circle r="40" fill="url(#c)" stroke="${INK}" stroke-opacity="0.25" stroke-width="2"/>`;
   cells +=
     i < 29
-      ? `<path d="${EGG}" fill="url(#s)" stroke="${INK}" stroke-width="3.5"/><ellipse cx="-11" cy="-14" rx="6" ry="10" fill="#fff" opacity="0.75" transform="rotate(20)"/>`
-      : `<path d="${EGG}" fill="#fff" fill-opacity="0.35"/><path d="${EGG}" fill="#FFC83D" clip-path="url(#k)"/><path d="${EGG}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="7 6"/>`;
+      ? `<path d="${EGG}" fill="url(#s)" stroke="#6B4426" stroke-opacity="0.55" stroke-width="2"/><ellipse cx="-11" cy="-14" rx="6" ry="10" fill="#fff" opacity="0.75" transform="rotate(20)"/>`
+      : `<path d="${EGG}" fill="#fff" fill-opacity="0.35"/><path d="${EGG}" fill="url(#s)" clip-path="url(#k)"/><path d="${EGG}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="7 6"/>`;
   cells += "</g>";
 }
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <defs>
-<radialGradient id="s" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFDF7"/><stop offset="0.6" stop-color="#F8EAD2"/><stop offset="1" stop-color="#E6CFA8"/></radialGradient>
-<radialGradient id="c" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#B59A78"/><stop offset="1" stop-color="#D8C2A2"/></radialGradient>
+<radialGradient id="s" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#F7DCBC"/><stop offset="0.55" stop-color="#DCA577"/><stop offset="1" stop-color="#A96D40"/></radialGradient>
+<radialGradient id="c" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#9C8D76"/><stop offset="1" stop-color="#B3A58E"/></radialGradient>
 <clipPath id="k"><rect x="-40" y="-2" width="80" height="44"/></clipPath>
 </defs>
 <rect width="1200" height="630" fill="#FFF8EA"/>
 <circle cx="70" cy="30" r="260" fill="#FFF0B8"/>
 <circle cx="1180" cy="90" r="220" fill="#FFE2C4"/>
 <g transform="translate(60 92) scale(0.8)">
-<rect x="4" y="4" width="592" height="502" rx="28" fill="#E3D0B3" stroke="${INK}" stroke-width="5"/>
+<rect x="4" y="4" width="592" height="502" rx="28" fill="#CDC1AB" stroke="${INK}" stroke-width="5"/>
 ${cells}
 </g>
 <text x="590" y="190" font-family="${FONT}" font-size="38" font-weight="700" fill="${RED}">서른 된 친구 놀리기</text>
