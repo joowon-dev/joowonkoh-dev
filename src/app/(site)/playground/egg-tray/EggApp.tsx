@@ -4,8 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 import { shareOrCopy } from "../sunchae/share";
-import { TRAY, ageAt, eggLine, parseBirth } from "./egg";
-import { NAME_MAX, type Target, readTarget, targetQuery, targetUrl } from "./link";
+import { TRAY, eggLine } from "./egg";
+import { type Target, ageOf, ageQuery, parseAge, readTarget, urlOf } from "./link";
 import Tray from "./Tray";
 
 export default function EggApp() {
@@ -16,47 +16,74 @@ export default function EggApp() {
 
 /* ───────── 만들기 ───────── */
 
+/** 내 나이든 친구 나이든 숫자 하나. 「보내기」를 누르면 그 자리에서 공유 시트가 뜬다. */
 export function MakeForm() {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [birth, setBirth] = useState("");
-  const [from, setFrom] = useState("");
+  const [age, setAge] = useState("");
   const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const query = () => {
+    const n = parseAge(age);
+    if (n === null) {
+      setErr("1~120 사이 숫자로 넣어 주세요");
+      return null;
+    }
+    return ageQuery(n);
+  };
+
+  const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    const b = parseBirth(birth);
-    if (!b) return setErr("생일을 제대로 넣어 주세요");
-    router.push(`?${targetQuery({ name, birth: b, from })}`);
-    window.scrollTo({ top: 0 });
+    const q = query();
+    if (!q) return;
+    const url = urlOf(q);
+    const how = await shareOrCopy(
+      { title: "계란 한판 진행률", text: "🥚 너 계란 한판 몇 % 찼는지 봐", url },
+      { share: navigator.share ? (d) => navigator.share(d) : undefined, writeText: (s) => navigator.clipboard.writeText(s) },
+    );
+    if (how === "copied") setCopied(true);
+    else if (how === "manual") window.prompt("이 링크를 복사해 주세요", url);
   };
 
   return (
-    <form onSubmit={submit} className="eg-form eg-in">
+    <form onSubmit={send} className="eg-form eg-in">
       <p className="eg-kicker">30살 = 계란 30알 = 한판</p>
       <h1 className="eg-title">
         계란 한판
         <br />몇 % 찼어?
       </h1>
       <div className="eg-fields">
-        <input className="eg-input" value={name} maxLength={NAME_MAX} placeholder="친구 이름" onChange={(e) => setName(e.target.value)} />
-        <input
-          className="eg-input"
-          type="date"
-          required
-          min="1900-01-01"
-          aria-label="친구 생일"
-          value={birth}
-          onChange={(e) => {
-            setBirth(e.target.value);
-            setErr("");
-          }}
-        />
-        <input className="eg-input" value={from} maxLength={NAME_MAX} placeholder="보내는 사람 (안 써도 됨)" onChange={(e) => setFrom(e.target.value)} />
+        <label className="eg-agebox">
+          <input
+            className="eg-age"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={3}
+            placeholder="30"
+            aria-label="친구 나이"
+            value={age}
+            onChange={(e) => {
+              setAge(e.target.value.replace(/\D/g, ""));
+              setErr("");
+              setCopied(false);
+            }}
+          />
+          <span>살</span>
+        </label>
       </div>
       {err && <p className="eg-err">{err}</p>}
       <button type="submit" className="eg-cta">
-        계란 세기
+        {copied ? "링크 복사됨! 붙여 넣어 보내세요" : "친구한테 보내기"}
+      </button>
+      <button
+        type="button"
+        className="eg-link eg-peek"
+        onClick={() => {
+          const q = query();
+          if (q) router.push(`?${q}`);
+        }}
+      >
+        먼저 보기
       </button>
       <div className="eg-demo" aria-hidden>
         <Tray age={29.62} picked={null} onPick={() => {}} />
@@ -101,14 +128,14 @@ function Counted({ t, now }: { t: Target; now: number }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const age = ageAt(t.birth, now);
+  const age = ageOf(t, now);
   const pct = (age / TRAY) * 100;
   const [whole, dec] = pct.toFixed(7).split(".");
   const over = pct >= 100;
 
   const share = async () => {
-    const url = targetUrl(t);
-    const text = `🥚 ${t.name} 계란 한판 ${pct.toFixed(4)}% 완성`;
+    const url = urlOf(t.query);
+    const text = `🥚 ${t.name ? `${t.name} ` : ""}계란 한판 ${pct.toFixed(4)}% 완성`;
     const how = await shareOrCopy(
       { title: "계란 한판 진행률", text, url },
       { share: navigator.share ? (d) => navigator.share(d) : undefined, writeText: (s) => navigator.clipboard.writeText(s) },
@@ -121,7 +148,7 @@ function Counted({ t, now }: { t: Target; now: number }) {
     <div className="eg-result">
       <p className="eg-who eg-in">
         {t.from && <span className="eg-from">{t.from} → </span>}
-        {t.name}의 계란 한판
+        {t.name ? `${t.name}의` : "너의"} 계란 한판
       </p>
 
       <p className={`eg-pct ${over ? "eg-over" : ""}`} aria-label={`${pct.toFixed(2)}% 완성`}>
@@ -136,7 +163,7 @@ function Counted({ t, now }: { t: Target; now: number }) {
 
       <div className="eg-actions">
         <button type="button" className="eg-cta" onClick={share}>
-          {copied ? "복사됨! 보내세요" : `${t.name}한테 보내기`}
+          {copied ? "복사됨! 보내세요" : t.name ? `${t.name}한테 보내기` : "친구한테 보내기"}
         </button>
         <button
           type="button"
@@ -146,7 +173,7 @@ function Counted({ t, now }: { t: Target; now: number }) {
             window.scrollTo({ top: 0 });
           }}
         >
-          다른 친구 세기
+          나도 만들기
         </button>
       </div>
     </div>

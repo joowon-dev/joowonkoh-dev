@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ageAt, dhms, eggLine, koreanAge, parseBirth, stageFor, turns, wonFor, yearsDays } from "./egg";
-import { readTarget, targetQuery } from "./link";
+import { ageOf, ageQuery, parseAge, readTarget } from "./link";
 
 /** 한국 시간으로 y-m-d h:mi 의 순간 */
 const kst = (y: number, m: number, d: number, h = 0, mi = 0) => Date.UTC(y, m - 1, d, h - 9, mi);
@@ -76,16 +76,32 @@ describe("나머지 계산", () => {
 });
 
 describe("link", () => {
-  it("오가며 그대로", () => {
-    const q = new URLSearchParams(targetQuery({ name: " 김 철수 ", birth: { y: 1996, m: 5, d: 5 }, from: "주원" }));
-    expect(q.get("b")).toBe("19960505");
-    expect(readTarget(q)).toEqual({ name: "김 철수", birth: { y: 1996, m: 5, d: 5 }, from: "주원" });
+  const now = kst(2026, 12, 18, 12);
+  it("나이 링크: 만든 뒤로 늙은 만큼 더한다", () => {
+    const q = new URLSearchParams(ageQuery(30, now - 365.2425 * 86_400_000 / 2));
+    const t = readTarget(q, now)!;
+    expect(t.kind).toBe("age");
+    expect(ageOf(t, now)).toBeCloseTo(30.5, 3);
   });
-  it("이름이 없으면 「친구」, 생일이 틀리면 없음", () => {
-    expect(readTarget(new URLSearchParams("b=19960505"))?.name).toBe("친구");
-    expect(readTarget(new URLSearchParams("n=a&b=1996"))).toBeNull();
+  it("t 가 없거나 미래면 지금 만든 것", () => {
+    expect(ageOf(readTarget(new URLSearchParams("a=30"), now)!, now)).toBe(30);
+    expect(ageOf(readTarget(new URLSearchParams(`a=30&t=${(Math.floor(now / 1000) + 999).toString(36)}`), now)!, now)).toBe(30);
+  });
+  it("나이는 1~120 정수만", () => {
+    expect(parseAge("30")).toBe(30);
+    expect(parseAge(" 7 ")).toBe(7);
+    expect(parseAge("0")).toBeNull();
+    expect(parseAge("121")).toBeNull();
+    expect(parseAge("29.5")).toBeNull();
+    expect(parseAge("")).toBeNull();
+    expect(readTarget(new URLSearchParams("a=abc"), now)).toBeNull();
+  });
+  it("옛 생일 링크도 읽는다", () => {
+    const t = readTarget(new URLSearchParams("n=%EA%B9%80&b=19960505&f=x"), now)!;
+    expect(t).toMatchObject({ kind: "birth", name: "김", from: "x", birth: { y: 1996, m: 5, d: 5 } });
+    expect(ageOf(t, kst(2026, 5, 5))).toBe(30);
   });
   it("이름은 10자까지", () => {
-    expect(readTarget(new URLSearchParams(`n=${"가".repeat(20)}&b=19960505`))?.name).toHaveLength(10);
+    expect(readTarget(new URLSearchParams(`n=${"가".repeat(20)}&b=19960505`), now)?.name).toHaveLength(10);
   });
 });
