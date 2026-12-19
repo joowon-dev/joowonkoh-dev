@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ageAt, dhms, eggLine, koreanAge, parseBirth, stageFor, turns, wonFor, yearsDays } from "./egg";
-import { ageOf, ageQuery, parseAge, readTarget } from "./link";
+import { ageOf, ageQuery, parseAge, readTarget, yearFrac } from "./link";
 
 /** 한국 시간으로 y-m-d h:mi 의 순간 */
 const kst = (y: number, m: number, d: number, h = 0, mi = 0) => Date.UTC(y, m - 1, d, h - 9, mi);
@@ -77,15 +77,20 @@ describe("나머지 계산", () => {
 
 describe("link", () => {
   const now = kst(2026, 12, 18, 12);
-  it("나이 링크: 만든 뒤로 늙은 만큼 더한다", () => {
-    const q = new URLSearchParams(ageQuery(30, now - 365.2425 * 86_400_000 / 2));
-    const t = readTarget(q, now)!;
+  it("나이 링크: 올해 지난 만큼 계란을 더 채운다", () => {
+    const t = readTarget(new URLSearchParams(ageQuery(30, now)), now)!;
     expect(t.kind).toBe("age");
-    expect(ageOf(t, now)).toBeCloseTo(30.5, 3);
+    // 12월 18일 12시(KST) = 올해의 351.5/365
+    expect(ageOf(t, now)).toBeCloseTo(30 + 351.5 / 365, 6);
+    expect(yearFrac(kst(2026, 1, 1))).toBe(0);
+  });
+  it("작년에 만든 링크를 올해 열면 한 알 더", () => {
+    const t = readTarget(new URLSearchParams(ageQuery(30, kst(2025, 12, 31, 23))), kst(2026, 1, 1, 1))!;
+    expect(Math.floor(ageOf(t, kst(2026, 1, 1, 1)))).toBe(31);
   });
   it("t 가 없거나 미래면 지금 만든 것", () => {
-    expect(ageOf(readTarget(new URLSearchParams("a=30"), now)!, now)).toBe(30);
-    expect(ageOf(readTarget(new URLSearchParams(`a=30&t=${(Math.floor(now / 1000) + 999).toString(36)}`), now)!, now)).toBe(30);
+    expect(Math.floor(ageOf(readTarget(new URLSearchParams("a=30"), now)!, now))).toBe(30);
+    expect(Math.floor(ageOf(readTarget(new URLSearchParams(`a=30&t=${(Math.floor(now / 1000) + 99999999).toString(36)}`), now)!, now))).toBe(30);
   });
   it("나이는 1~120 정수만", () => {
     expect(parseAge("30")).toBe(30);

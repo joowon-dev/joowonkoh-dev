@@ -206,6 +206,8 @@
     padding: 22px 32px 0;
   }
   .eg-main {
+    /* 퍼센트 글씨를 본문 폭(cqw)에 맞춰 줄인다 — 화면 폭(vw)으로 잡으면 왼쪽 칸을 넘어 계란판 밑으로 파고든다 */
+    container-type: inline-size;
     max-width: 1120px;
     padding: 0 48px 40px;
     justify-content: center;
@@ -235,7 +237,7 @@
     font-size: 28px;
   }
   .eg-pct {
-    font-size: clamp(110px, 11vw, 150px);
+    font-size: clamp(64px, 11cqw, 150px);
   }
   .eg-jab {
     font-size: 30px;
