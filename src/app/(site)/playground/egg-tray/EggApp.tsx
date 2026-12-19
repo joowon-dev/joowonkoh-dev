@@ -38,7 +38,7 @@ export function MakeForm() {
     if (!q) return;
     const url = urlOf(q);
     const how = await shareOrCopy(
-      { title: "계란 한판 진행률", text: "🥚 너 계란 한판 몇 % 찼는지 봐", url },
+      { title: "계란 한판 진행률", text: "🥚 너의 계란 한판", url },
       { share: navigator.share ? (d) => navigator.share(d) : undefined, writeText: (s) => navigator.clipboard.writeText(s) },
     );
     if (how === "copied") setCopied(true);
@@ -48,10 +48,7 @@ export function MakeForm() {
   return (
     <form onSubmit={send} className="eg-form eg-in">
       <p className="eg-kicker">30살 = 계란 30알 = 한판</p>
-      <h1 className="eg-title">
-        계란 한판
-        <br />몇 % 찼어?
-      </h1>
+      <h1 className="eg-title">계란 한판</h1>
       <div className="eg-fields">
         <label className="eg-agebox">
           <input
