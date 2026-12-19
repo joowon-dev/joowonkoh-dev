@@ -1,0 +1,328 @@
+/* 계란 한판 진행률 전용(이름에 eg- 를 붙였다). 하찮은 그림체 — 흰 종이, 까만 손선, 손글씨(Gaegu), 그림자 없음. */
+
+.eg-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: #222;
+  background: #fffdf7;
+  font-family: "Gaegu", "Apple SD Gothic Neo", system-ui, sans-serif;
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+}
+.eg-nav {
+  padding: 14px 18px 0;
+  font-size: 18px;
+  opacity: 0.45;
+}
+.eg-main {
+  flex: 1;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0 20px 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 결과 ── */
+.eg-result {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-areas: "who" "pct" "jab" "tray" "act";
+  padding-top: 4vh;
+}
+.eg-who {
+  grid-area: who;
+  text-align: center;
+  font-size: 23px;
+  color: #444;
+}
+.eg-from {
+  color: #999;
+}
+.eg-pct {
+  grid-area: pct;
+  margin-top: 6px;
+  text-align: center;
+  font-size: clamp(60px, 21vw, 108px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.eg-pct small {
+  font-size: 0.36em;
+  color: #666;
+  letter-spacing: 0;
+}
+.eg-over {
+  color: #e0412a;
+}
+.eg-jab {
+  grid-area: jab;
+  min-height: 1.4em;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 24px;
+  word-break: keep-all;
+}
+.eg-traywrap {
+  grid-area: tray;
+  margin-top: 18px;
+}
+.eg-actions {
+  grid-area: act;
+  align-self: end;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.eg-cta {
+  width: 100%;
+  border: 2.5px solid #222;
+  border-radius: 16px;
+  background: #ffd866;
+  padding: 11px 16px 9px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 26px;
+  transition: transform 0.08s ease;
+}
+.eg-cta:active {
+  transform: scale(0.97) rotate(-1deg);
+}
+.eg-link {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 19px;
+  color: #888;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── 만들기 ── */
+.eg-form {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "kicker" "title" "fields" "err" "cta" "demo";
+  align-content: start;
+  padding-top: 6vh;
+}
+.eg-kicker {
+  grid-area: kicker;
+  font-size: 21px;
+  color: #888;
+}
+.eg-title {
+  grid-area: title;
+  margin-top: 2px;
+  font-size: clamp(52px, 16vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.eg-fields {
+  grid-area: fields;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.eg-input {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  border: 2.5px solid #222;
+  border-radius: 14px;
+  background: #fff;
+  padding: 2px 16px 0;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 22px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.eg-input::placeholder {
+  color: #aaa;
+}
+.eg-input:focus {
+  outline: none;
+  background: #fff8dc;
+}
+.eg-err {
+  grid-area: err;
+  margin-top: 10px;
+  color: #e0412a;
+  font-size: 20px;
+}
+.eg-form .eg-cta {
+  grid-area: cta;
+  margin-top: 18px;
+}
+.eg-demo {
+  grid-area: demo;
+  margin: 34px auto 0;
+  width: 78%;
+  pointer-events: none;
+}
+
+/* ── PC: 왼쪽 글, 오른쪽 큰 계란판 ── */
+@media (min-width: 900px) {
+  .eg-nav {
+    padding: 22px 32px 0;
+  }
+  .eg-main {
+    max-width: 1120px;
+    padding: 0 48px 40px;
+    justify-content: center;
+  }
+  .eg-result {
+    flex: none;
+    min-height: calc(100dvh - 120px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: 1fr auto auto auto auto 1fr;
+    grid-template-areas:
+      ". tray"
+      "who tray"
+      "pct tray"
+      "jab tray"
+      "act tray"
+      ". tray";
+    column-gap: 64px;
+    align-items: center;
+    padding-top: 0;
+  }
+  .eg-who,
+  .eg-pct,
+  .eg-jab {
+    text-align: left;
+  }
+  .eg-who {
+    font-size: 28px;
+  }
+  .eg-pct {
+    font-size: clamp(110px, 11vw, 150px);
+  }
+  .eg-jab {
+    font-size: 30px;
+  }
+  .eg-traywrap {
+    margin-top: 0;
+    align-self: center;
+  }
+  .eg-actions {
+    align-self: start;
+    align-items: flex-start;
+    padding-top: 36px;
+  }
+  .eg-actions .eg-cta {
+    width: auto;
+    min-width: 300px;
+  }
+  .eg-form {
+    flex: none;
+    min-height: calc(100dvh - 120px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: 1fr auto auto auto auto auto 1fr;
+    grid-template-areas:
+      ". demo"
+      "kicker demo"
+      "title demo"
+      "fields demo"
+      "err demo"
+      "cta demo"
+      ". demo";
+    column-gap: 64px;
+    align-items: center;
+    padding-top: 0;
+  }
+  .eg-fields {
+    max-width: 420px;
+  }
+  .eg-form .eg-cta {
+    max-width: 420px;
+  }
+  .eg-demo {
+    width: 100%;
+    margin: 0;
+    align-self: center;
+  }
+}
+
+/* ── 계란 ── */
+.eg-cell {
+  cursor: pointer;
+}
+.eg-drop {
+  animation: eg-drop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.eg-out {
+  animation: eg-walk 0.6s ease-out both;
+}
+.eg-picked {
+  animation: eg-wobble 0.5s ease-in-out;
+}
+.eg-now {
+  animation: eg-shiver 2.4s ease-in-out infinite;
+}
+@keyframes eg-drop {
+  from {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+}
+@keyframes eg-walk {
+  from {
+    transform: translateX(-60px);
+    opacity: 0;
+  }
+}
+@keyframes eg-wobble {
+  25% {
+    transform: rotate(-14deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes eg-shiver {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0);
+  }
+  85% {
+    transform: rotate(-7deg);
+  }
+  90% {
+    transform: rotate(7deg);
+  }
+  95% {
+    transform: rotate(-3deg);
+  }
+}
+
+.eg-in {
+  animation: eg-in 0.3s ease-out both;
+}
+@keyframes eg-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-in,
+  .eg-drop,
+  .eg-out,
+  .eg-now,
+  .eg-picked {
+    animation: none;
+  }
+}
