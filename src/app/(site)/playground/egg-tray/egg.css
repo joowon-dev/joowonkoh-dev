@@ -208,14 +208,14 @@
   .eg-main {
     /* 퍼센트 글씨를 본문 폭(cqw)에 맞춰 줄인다 — 화면 폭(vw)으로 잡으면 왼쪽 칸을 넘어 계란판 밑으로 파고든다 */
     container-type: inline-size;
-    max-width: 1120px;
-    padding: 0 48px 40px;
+    max-width: 1440px;
+    padding: 0 4vw 32px;
     justify-content: center;
   }
   .eg-result {
     flex: none;
     min-height: calc(100dvh - 120px);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
     grid-template-rows: 1fr auto auto auto auto 1fr;
     grid-template-areas:
       ". tray"
@@ -224,7 +224,7 @@
       "jab tray"
       "act tray"
       ". tray";
-    column-gap: 64px;
+    column-gap: 4vw;
     align-items: center;
     padding-top: 0;
   }
@@ -234,17 +234,22 @@
     text-align: left;
   }
   .eg-who {
-    font-size: 28px;
+    font-size: clamp(28px, 2.6cqw, 40px);
   }
   .eg-pct {
-    font-size: clamp(64px, 11cqw, 150px);
+    font-size: clamp(64px, 10cqw, 170px);
   }
   .eg-jab {
-    font-size: 30px;
+    font-size: clamp(30px, 2.8cqw, 44px);
   }
   .eg-traywrap {
     margin-top: 0;
     align-self: center;
+  }
+  /* 계란판은 화면 높이까지 꽉 — 넓은 화면에서 판이 위아래로 넘치지 않게 */
+  .eg-traywrap svg,
+  .eg-demo svg {
+    max-height: calc(100dvh - 90px);
   }
   .eg-actions {
     align-self: start;
@@ -253,12 +258,17 @@
   }
   .eg-actions .eg-cta {
     width: auto;
-    min-width: 300px;
+    min-width: min(100%, 380px);
+    font-size: clamp(26px, 2.2cqw, 34px);
+    padding: 14px 28px 12px;
+  }
+  .eg-link {
+    font-size: clamp(19px, 1.5cqw, 24px);
   }
   .eg-form {
     flex: none;
     min-height: calc(100dvh - 120px);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
     grid-template-rows: 1fr auto auto auto auto auto 1fr;
     grid-template-areas:
       ". demo"
@@ -268,15 +278,19 @@
       "cta demo"
       "peek demo"
       ". demo";
-    column-gap: 64px;
+    column-gap: 4vw;
     align-items: center;
     padding-top: 0;
   }
+  .eg-title {
+    font-size: clamp(72px, 8cqw, 130px);
+  }
   .eg-fields {
-    max-width: 420px;
+    max-width: 480px;
   }
   .eg-form .eg-cta {
-    max-width: 420px;
+    max-width: 480px;
+    font-size: clamp(26px, 2.2cqw, 34px);
   }
   .eg-peek {
     justify-self: start;
