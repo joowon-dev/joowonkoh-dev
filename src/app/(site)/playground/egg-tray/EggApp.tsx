@@ -47,7 +47,6 @@ export function MakeForm() {
 
   return (
     <form onSubmit={send} className="eg-form eg-in">
-      <p className="eg-kicker">30살 = 계란 30알 = 한판</p>
       <h1 className="eg-title">계란 한판</h1>
       <div className="eg-fields">
         <label className="eg-agebox">

@@ -110,14 +110,9 @@
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "kicker" "title" "fields" "err" "cta" "peek" "demo";
+  grid-template-areas: "title" "fields" "err" "cta" "peek" "demo";
   align-content: start;
   padding-top: 6vh;
-}
-.eg-kicker {
-  grid-area: kicker;
-  font-size: 21px;
-  color: #888;
 }
 .eg-title {
   grid-area: title;
@@ -262,10 +257,9 @@
     flex: none;
     min-height: calc(100dvh - 120px);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    grid-template-rows: 1fr auto auto auto auto auto auto 1fr;
+    grid-template-rows: 1fr auto auto auto auto auto 1fr;
     grid-template-areas:
       ". demo"
-      "kicker demo"
       "title demo"
       "fields demo"
       "err demo"

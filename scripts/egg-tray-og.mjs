@@ -50,7 +50,7 @@ const html = `<!doctype html><meta charset="utf-8">
 .t p{margin:0}.k{font-size:38px;color:#888}.h{font-size:130px;white-space:nowrap;line-height:.95;margin-top:6px!important}.n{font-size:64px;color:#e0412a;margin-top:22px!important}.n small{font-size:32px;color:#666}</style>
 <svg viewBox="-6 -6 ${TW + 110} ${TH + 30}" width="520"><defs><filter id="p" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter></defs>
 <g filter="url(#p)" fill="none" stroke="#222" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${s}</g></svg>
-<div class="t"><p class="k">30살 = 계란 30알 = 한판</p><p class="h">계란 한판</p><p class="n">102<small>.0738256</small>%</p></div>`;
+<div class="t"><p class="h">계란 한판</p><p class="n">102<small>.0738256</small>%</p></div>`;
 
 const dir = mkdtempSync(path.join(tmpdir(), "egg-og-"));
 writeFileSync(path.join(dir, "og.html"), html);
