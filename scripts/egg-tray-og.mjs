@@ -47,10 +47,10 @@ s += `<g transform="translate(${TW + 46} ${TH - 30}) rotate(8)"><path d="M-7 19 
 const html = `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <style>body{margin:0;width:1200px;height:630px;background:#FFFDF7;font-family:Gaegu;font-weight:700;color:#222;display:flex;align-items:center;gap:44px;padding:0 60px;box-sizing:border-box}
-.t p{margin:0}.k{font-size:38px;color:#888}.h{font-size:100px;white-space:nowrap;line-height:.95;margin-top:6px!important}.n{font-size:64px;color:#e0412a;margin-top:22px!important}.n small{font-size:32px;color:#666}</style>
+.t p{margin:0}.k{font-size:38px;color:#888}.h{font-size:130px;white-space:nowrap;line-height:.95;margin-top:6px!important}.n{font-size:64px;color:#e0412a;margin-top:22px!important}.n small{font-size:32px;color:#666}</style>
 <svg viewBox="-6 -6 ${TW + 110} ${TH + 30}" width="520"><defs><filter id="p" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4.5"/></filter></defs>
 <g filter="url(#p)" fill="none" stroke="#222" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${s}</g></svg>
-<div class="t"><p class="k">30살 = 계란 30알 = 한판</p><p class="h">계란 한판<br>몇 % 찼어?</p><p class="n">102<small>.0738256</small>%</p></div>`;
+<div class="t"><p class="h">계란 한판</p><p class="n">102<small>.0738256</small>%</p></div>`;
 
 const dir = mkdtempSync(path.join(tmpdir(), "egg-og-"));
 writeFileSync(path.join(dir, "og.html"), html);

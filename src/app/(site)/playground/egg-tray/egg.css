@@ -110,14 +110,9 @@
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "kicker" "title" "fields" "err" "cta" "demo";
+  grid-template-areas: "title" "fields" "err" "cta" "peek" "demo";
   align-content: start;
   padding-top: 6vh;
-}
-.eg-kicker {
-  grid-area: kicker;
-  font-size: 21px;
-  color: #888;
 }
 .eg-title {
   grid-area: title;
@@ -132,6 +127,40 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.eg-agebox {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border: 2.5px solid #222;
+  border-radius: 18px;
+  background: #fff;
+  padding: 4px 22px 0;
+}
+.eg-agebox:focus-within {
+  background: #fff8dc;
+}
+.eg-age {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 84px;
+  line-height: 1.1;
+  outline: none;
+}
+.eg-age::placeholder {
+  color: #ccc;
+}
+.eg-agebox span {
+  font-size: 40px;
+}
+.eg-peek {
+  grid-area: peek;
+  justify-self: center;
+  margin-top: 12px;
 }
 .eg-input {
   display: block;
@@ -177,6 +206,8 @@
     padding: 22px 32px 0;
   }
   .eg-main {
+    /* 퍼센트 글씨를 본문 폭(cqw)에 맞춰 줄인다 — 화면 폭(vw)으로 잡으면 왼쪽 칸을 넘어 계란판 밑으로 파고든다 */
+    container-type: inline-size;
     max-width: 1120px;
     padding: 0 48px 40px;
     justify-content: center;
@@ -206,7 +237,7 @@
     font-size: 28px;
   }
   .eg-pct {
-    font-size: clamp(110px, 11vw, 150px);
+    font-size: clamp(64px, 11cqw, 150px);
   }
   .eg-jab {
     font-size: 30px;
@@ -231,11 +262,11 @@
     grid-template-rows: 1fr auto auto auto auto auto 1fr;
     grid-template-areas:
       ". demo"
-      "kicker demo"
       "title demo"
       "fields demo"
       "err demo"
       "cta demo"
+      "peek demo"
       ". demo";
     column-gap: 64px;
     align-items: center;
@@ -246,6 +277,9 @@
   }
   .eg-form .eg-cta {
     max-width: 420px;
+  }
+  .eg-peek {
+    justify-self: start;
   }
   .eg-demo {
     width: 100%;
