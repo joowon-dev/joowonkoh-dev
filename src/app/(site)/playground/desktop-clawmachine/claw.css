@@ -1,0 +1,76 @@
+/* 바탕화면 인형뽑기 페이지 전용. 이 페이지 밖에는 쓰지 않는다(이름에 cm- 를 붙였다).
+   색은 앱에서 가져왔다 — 아이콘의 노랑, 하찮은 인형들의 까만 선. */
+
+.cm-page {
+  --cm-yellow: #ffd66b;
+  --cm-yellow-deep: #f2b929;
+  --cm-yellow-soft: #fff4d1;
+  --cm-ink: #222;
+  color: var(--cm-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+}
+
+/* 제목 글꼴 — 하찮은 인형들과 어울리는 손글씨 Gaegu. */
+.cm-display {
+  font-family: "Gaegu", "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ── 데모의 바탕화면 ── */
+.cm-desk {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(34, 34, 34, 0.1), 0 24px 50px -28px rgba(60, 40, 0, 0.45);
+  background:
+    radial-gradient(70% 60% at 25% 20%, rgba(255, 255, 255, 0.6), transparent 70%),
+    linear-gradient(160deg, #cfe8ff 0%, #b6d7f7 45%, #9cc3ec 100%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cm-menubar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  font-size: clamp(9px, 1.2vw, 13px);
+  color: #1d2a38;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.cm-start {
+  z-index: 2;
+  background: rgba(20, 40, 70, 0.12);
+  cursor: pointer;
+}
+
+/* ── 폰용 단추 ── */
+.cm-pad {
+  width: 64px;
+  height: 52px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 22px;
+  color: var(--cm-ink);
+  box-shadow: 0 0 0 1px rgba(34, 34, 34, 0.14), 0 4px 0 0 rgba(34, 34, 34, 0.14);
+  touch-action: none;
+  transition: transform 80ms ease;
+}
+.cm-pad:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 1px rgba(34, 34, 34, 0.14), 0 1px 0 0 rgba(34, 34, 34, 0.14);
+}
+.cm-pad-drop {
+  width: 84px;
+  background: var(--cm-yellow);
+}
+.cm-pad:focus-visible {
+  outline: 3px solid var(--cm-yellow-deep);
+  outline-offset: 2px;
+}
