@@ -65,6 +65,7 @@ module.exports = {
     "/playground/paste-gun",
     "/playground/desktop-tree",
     "/playground/desktop-cupid",
+    "/playground/desktop-clawmachine",
     "/playground/my-tree",
     "/playground/sunchae",
     "/playground/sunchae/*",
