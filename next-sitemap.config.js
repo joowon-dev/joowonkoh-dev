@@ -70,6 +70,7 @@ module.exports = {
     "/playground/sunchae",
     "/playground/sunchae/*",
     "/playground/egg-tray",
+    "/playground/early-gift",
   ],
   robotsTxtOptions: {
     policies: [{ userAgent: "*", allow: "/", disallow: ["/admin"] }],
