@@ -2,15 +2,21 @@
 
 import { type CSSProperties, useState, useSyncExternalStore } from "react";
 
-import { countdown, type Phase, phaseAt } from "./clock";
-import GiftBox, { TAPS_TO_OPEN } from "./GiftBox";
+import { type Phase, phaseAt } from "./clock";
+import GiftBox from "./GiftBox";
 
-const HINTS = ["눌러서 풀어 보기", "한 번 더!", "마지막으로 한 번 더!"];
 const ANNOUNCE: Record<Phase, string> = {
-  wait: "선물이 열렸어요. 오늘 2시 퇴근권이에요.",
-  go: "2시예요. 퇴근하세요!",
-  past: "2026년 크리스마스 이브에 쓴 2시 퇴근권이에요.",
+  before: "선물이 열렸어요. 12월 28일 월요일 휴가권이에요. 크리스마스부터 4일 연휴예요.",
+  today: "오늘은 휴가예요. 푹 쉬세요!",
+  past: "2026년 12월 28일에 쓴 휴가권이에요.",
 };
+/** 크리스마스부터 휴가까지 이어 쉬는 날 */
+const DAYS = [
+  [25, "금"],
+  [26, "토"],
+  [27, "일"],
+  [28, "월"],
+] as const;
 const COLORS = ["#ffd866", "#ea5b43", "#7ccf9b", "#8ec5ff", "#fffdf7"];
 
 /** 번호로 정해지는 「무작위」(0~1). 서버와 브라우저가 같은 눈송이를 그려야 해서 Math.random 을 못 쓴다. */
@@ -20,12 +26,11 @@ const rnd = (i: number, k: number) => {
   return (((h ^ (h >>> 13)) >>> 0) % 1000) / 1000;
 };
 
-const everyTick = (onTick: () => void) => {
-  const id = setInterval(onTick, 250);
+const everySecond = (onTick: () => void) => {
+  const id = setInterval(onTick, 1000);
   return () => clearInterval(id);
 };
-/** 1초마다 바뀌는 지금 시각(ms). */
-const useNow = () => useSyncExternalStore(everyTick, () => Math.floor(Date.now() / 1000) * 1000, () => 0);
+const usePhase = () => useSyncExternalStore(everySecond, () => phaseAt(Date.now()), (): Phase => "before");
 
 function Snow() {
   return (
@@ -75,31 +80,36 @@ function Confetti() {
   );
 }
 
-function Ticket({ phase, now }: { phase: Phase; now: number }) {
+function Ticket({ phase }: { phase: Phase }) {
   return (
     <section className="gf-ticket">
       <p className="gf-to">우리 팀 모두에게</p>
-      {phase === "wait" && (
+      {phase === "today" ? (
+        <h1 className="gf-red">
+          <span>오늘은</span> <span>휴가!</span>
+        </h1>
+      ) : (
+        <h1>
+          <span>28일</span> <span>휴가권</span>
+        </h1>
+      )}
+      {phase === "before" && (
         <>
-          <h1>
-            <span>오늘 2시</span> <span>퇴근권</span>
-          </h1>
-          <p className="gf-label">퇴근까지</p>
-          <p className="gf-time" role="timer">{countdown(now)}</p>
+          <ul className="gf-days">
+            {DAYS.map(([day, name]) => (
+              <li key={day}>
+                {day}
+                <small>{name}</small>
+              </li>
+            ))}
+          </ul>
+          <p className="gf-label gf-red">4일 연휴예요!</p>
         </>
       )}
-      {phase === "go" && (
-        <>
-          <h1 className="gf-go">퇴근하세요!</h1>
-          <p className="gf-label">2시예요. 노트북 덮기!</p>
-        </>
-      )}
+      {phase === "today" && <p className="gf-label">아무것도 하지 말고 푹 쉬세요</p>}
       {phase === "past" && (
         <>
-          <h1>
-            <span>2시</span> <span>퇴근권</span>
-          </h1>
-          <p className="gf-label">2026년 이브에 썼어요</p>
+          <p className="gf-label">2026년 연휴에 썼어요</p>
           <span className="gf-stamp">사용 완료</span>
         </>
       )}
@@ -113,15 +123,13 @@ function Ticket({ phase, now }: { phase: Phase; now: number }) {
 }
 
 export default function EarlyGift() {
-  const [taps, setTaps] = useState(0);
-  const now = useNow();
-  const phase = phaseAt(now);
-  const open = taps >= TAPS_TO_OPEN;
+  const [open, setOpen] = useState(false);
+  const phase = usePhase();
 
   return (
     <>
       <Snow />
-      {/* 화면을 못 보는 사람에게는 열렸을 때·2시가 됐을 때만 읽어 준다(초마다 읽지 않게 시계와 따로 둔다) */}
+      {/* 화면을 못 보는 사람에게는 열린 선물이 무엇인지 읽어 준다 */}
       <p className="sr-only" role="status">
         {open && ANNOUNCE[phase]}
       </p>
@@ -129,22 +137,20 @@ export default function EarlyGift() {
       <div className={open ? "gf-stage gf-open" : "gf-stage"}>
         {open ? (
           <>
-            <Ticket phase={phase} now={now} />
-            <GiftBox taps={taps} />
-            {/* 열 때 한 번, 열어 둔 채 2시가 되면 또 한 번 터진다 */}
-            {phase !== "past" && <Confetti key={phase} />}
+            <Ticket phase={phase} />
+            <GiftBox open />
+            {phase !== "past" && <Confetti />}
           </>
         ) : (
           <>
             <h1 className="gf-title">
               <span>선물이</span> <span>도착했어요</span>
             </h1>
-            <button type="button" className="gf-tap" onClick={() => setTaps((n) => n + 1)}>
-              {/* key 가 바뀔 때마다 들썩임이 처음부터 다시 돈다 */}
-              <span key={taps} className={taps ? "gf-jolt" : "gf-idle"}>
-                <GiftBox taps={taps} />
+            <button type="button" className="gf-tap" onClick={() => setOpen(true)}>
+              <span className="gf-idle">
+                <GiftBox open={false} />
               </span>
-              <span className="gf-hint">{HINTS[taps]}</span>
+              <span className="gf-hint">눌러서 열어 보기</span>
             </button>
           </>
         )}
