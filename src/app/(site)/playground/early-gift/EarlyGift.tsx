@@ -81,7 +81,9 @@ function Ticket({ phase, now }: { phase: Phase; now: number }) {
       <p className="gf-to">우리 팀 모두에게</p>
       {phase === "wait" && (
         <>
-          <h1>오늘 2시 퇴근권</h1>
+          <h1>
+            <span>오늘 2시</span> <span>퇴근권</span>
+          </h1>
           <p className="gf-label">퇴근까지</p>
           <p className="gf-time" role="timer">{countdown(now)}</p>
         </>
@@ -94,8 +96,10 @@ function Ticket({ phase, now }: { phase: Phase; now: number }) {
       )}
       {phase === "past" && (
         <>
-          <h1>2시 퇴근권</h1>
-          <p className="gf-label">2026년 크리스마스 이브에 썼어요</p>
+          <h1>
+            <span>2시</span> <span>퇴근권</span>
+          </h1>
+          <p className="gf-label">2026년 이브에 썼어요</p>
           <span className="gf-stamp">사용 완료</span>
         </>
       )}
@@ -132,7 +136,9 @@ export default function EarlyGift() {
           </>
         ) : (
           <>
-            <h1 className="gf-title">선물이 도착했어요</h1>
+            <h1 className="gf-title">
+              <span>선물이</span> <span>도착했어요</span>
+            </h1>
             <button type="button" className="gf-tap" onClick={() => setTaps((n) => n + 1)}>
               {/* key 가 바뀔 때마다 들썩임이 처음부터 다시 돈다 */}
               <span key={taps} className={taps ? "gf-jolt" : "gf-idle"}>
