@@ -1,4 +1,4 @@
-/* 2시 퇴근 선물 전용(이름에 gf- 를 붙였다). 눈 오는 밤 + 까만 손선 + 손글씨(Gaegu). */
+/* 28일 휴가 선물 전용(이름에 gf- 를 붙였다). 눈 오는 밤 + 까만 손선 + 손글씨(Gaegu). */
 
 .gf-page {
   position: relative;
@@ -61,27 +61,18 @@
   font-size: min(9vw, 5.5dvh);
   line-height: 1.2;
 }
-.gf-idle,
-.gf-jolt {
+.gf-idle {
   display: block;
   transform-origin: 50% 100%;
 }
 .gf-idle {
   animation: gf-idle 2.4s ease-in-out infinite;
 }
-.gf-jolt {
-  animation: gf-jolt 0.45s ease-out;
-}
 @keyframes gf-idle {
   0%, 70%, 100% { transform: none; }
   78% { transform: rotate(-4deg); }
   86% { transform: rotate(4deg); }
   94% { transform: rotate(-2deg); }
-}
-@keyframes gf-jolt {
-  0% { transform: scale(1.08, 0.86); }
-  45% { transform: translateY(-16px) scale(0.96, 1.07) rotate(-3deg); }
-  100% { transform: none; }
 }
 
 /* ── 푼 뒤 ── */
@@ -99,9 +90,9 @@
 @keyframes gf-lid {
   to { transform: translate(190px, -520px) rotate(150deg); opacity: 0; }
 }
-/* 퇴근권 안은 전부 --u 의 배수 — 화면이 허락하는 만큼 통째로 커진다. */
+/* 휴가권 안은 전부 --u 의 배수 — 화면이 허락하는 만큼 통째로 커진다. */
 .gf-ticket {
-  --u: min(1vw, 0.75dvh);
+  --u: min(1vw, 0.72dvh);
   position: relative;
   z-index: 1;
   width: calc(94 * var(--u));
@@ -126,19 +117,39 @@
   line-height: 1.1;
   white-space: nowrap;
 }
-.gf-ticket .gf-go {
-  color: #d23a22;
-}
 .gf-label {
   margin-top: calc(3 * var(--u));
   font-size: calc(7 * var(--u));
   line-height: 1.3;
 }
-.gf-time {
+.gf-ticket .gf-red {
   color: #d23a22;
-  font-size: calc(18 * var(--u));
+}
+.gf-days {
+  margin-top: calc(3 * var(--u));
+  display: flex;
+  justify-content: center;
+  gap: calc(2.5 * var(--u));
+}
+.gf-days li {
+  width: calc(17 * var(--u));
+  padding: calc(1.5 * var(--u)) 0;
+  border: 3px solid #222;
+  border-radius: 12px 10px 14px 9px;
+  font-size: calc(10 * var(--u));
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+}
+/* 선물로 받은 날 */
+.gf-days li:last-child {
+  background: #ffd866;
+  transform: rotate(-5deg) scale(1.1);
+}
+.gf-days small {
+  display: block;
+  font-size: 0.6em;
+}
+.gf-ticket .gf-days + .gf-label {
+  font-size: calc(9 * var(--u));
 }
 .gf-msg {
   margin-top: calc(4 * var(--u));
@@ -168,13 +179,10 @@
     display: block;
   }
   .gf-ticket {
-    --u: min(1vw, 0.56dvh);
+    --u: min(1vw, 0.515dvh);
   }
   .gf-ticket h1 {
     font-size: calc(24 * var(--u));
-  }
-  .gf-ticket .gf-go {
-    font-size: calc(19 * var(--u));
   }
 }
 
