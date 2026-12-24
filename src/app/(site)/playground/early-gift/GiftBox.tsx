@@ -4,7 +4,7 @@ export const TAPS_TO_OPEN = 3;
 export default function GiftBox({ taps }: { taps: number }) {
   const open = taps >= TAPS_TO_OPEN;
   return (
-    <svg className="gf-box" viewBox="0 0 240 230" aria-hidden="true">
+    <svg className="gf-box" viewBox={open ? "28 82 184 136" : "28 28 184 190"} aria-hidden="true">
       <defs>
         <filter id="gf-wobble" x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" />
